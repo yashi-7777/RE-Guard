@@ -1,0 +1,27 @@
+\subsection{Check on real attacks (CelebA-Spoof mirror)}\label{sec:real}
+Because the group-aware loss was the one component that mattered in the simulated experiments, we redesigned it and tested the redesign on data we had not used for any design decision. The data are the test split of CelebA-Spoof~\cite{zhang2020celebaspoof} as mirrored on the Hugging Face hub (\texttt{nguyenkhoa/celeba-spoof-}\allowbreak\texttt{for-face-antispoofing-test}), which contains cropped faces with live/spoof labels and real print, replay and mask attacks. We took three of its ten parquet shards as training, validation and test sets (3000, 800 and 3000 class-balanced images), resized to $64{\times}64$.
+
+\textbf{Redesigned loss.} The original weights followed a per-batch exponentiated-gradient rule that upweights the worst group regardless of its size. The new loss, which we call a tilted group loss, starts from ordinary ERM, tracks each cell's loss with a moving average, and tilts sample weights mildly toward high-loss cells: $w_i=\mathrm{clip}\big(1+\beta(G\,q_{g_i}-1),\,0.5,\,2\big)$, where $q=\mathrm{softmax}(\tau\,\bar\ell_g/\overline{\bar\ell})$, $\beta{=}0.5$, $\tau{=}2$, and weighting is switched on only after one epoch.
+
+\textbf{Rule fixed in advance.} Before running, we wrote down (in the repository file \texttt{experiments/PREREGISTRATION.md}) that the tilted loss would be reported as helpful only if, over three seeds, its worst-cell ACER was lower than that of plain ERM by more than the pooled seed standard deviation, while its overall ACER was not worse by more than that standard deviation.
+
+\textbf{Setup differences.} Groups are ITA quartile $\times$ tertile of measured mean gray level, both computed from the input frame itself (no clean-image oracle and no race labels are available). Training uses each real frame together with a simulated dimmed copy for the consistency loss; evaluation uses the real frames only. Three seeds, 6 epochs, same optimiser as before.
+
+\textbf{Result.} Table~\ref{tab:real} shows that the rule was \emph{not} met. The tilted loss lowers worst-cell ACER from $0.333$ to $0.320$, a difference of $0.013$ against a pooled standard deviation of $0.018$, and leaves overall ACER unchanged ($0.199$ vs.\ $0.201$). The original loss is slightly worse in overall ACER ($0.215$), in line with the earlier observation, though the gap is much smaller than in the simulated experiment. ResNet-18 trained identically is again the most accurate model ($0.164$, worst cell $0.285$). So on real attacks the original conclusion stands: RE-Guard is smaller but less accurate than ResNet-18, and a group-aware objective does not give a measurable fairness gain in our setup.
+
+\begin{table*}[t]
+\caption{Real attacks (CelebA-Spoof mirror), mean $\pm$ SD over three seeds, 6 epochs. ``Darkest'' = ACER in the lowest-exposure tertile of this dataset (mean gray below about 0.48, so this is not genuine low light).}
+\label{tab:real}
+\centering
+\begin{tabular}{lccccc}
+\hline
+Model & ACER & Worst cell & Darkest & AUC & ECE \\
+\hline
+\input{tables/real.tex}\\
+\hline
+\end{tabular}
+\end{table*}
+
+An exploratory observation, not part of the pre-registered rule and therefore not a claim: with per-cell conformal sets at $\alpha=0.1$ the lowest-cell coverage was $0.861\pm0.010$ for the tilted loss and $0.730\pm0.160$ for ERM (nominal 0.90), with similar abstention (about 34\%). The ERM figure varies a lot between seeds, so this would need a larger study before it means anything. ResNet-18 abstained far less (about 20\%) at similar coverage.
+
+\textbf{Caveats specific to this check.} The mirror has no subject identifiers, and its shards look shuffled, so images of the same person can fall into training and test sets; the numbers are probably optimistic. It also has no attack-type or skin-tone labels, so we could not repeat the unseen-attack or race-group analyses. The frames are mostly normally exposed: the tertile boundaries of mean gray level were about 0.48 and 0.56, so the ``darkest'' group is only somewhat darker than the rest, and real low-light performance remains untested. Finally, we used a Hugging Face mirror of a dataset whose original distribution has its own terms of use; the authors must check those terms before publication.

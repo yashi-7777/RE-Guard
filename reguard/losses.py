@@ -36,3 +36,36 @@ def total_loss(logit, rel, y, gid=None, gw=None, cons=None, use_rel=True, w_cons
         correct = ((logit.detach() > 0).float() == y).float()
         out = out + w_rel * F.binary_cross_entropy_with_logits(rel, correct)
     return out
+
+
+class TiltedGroupWeights:
+    """Mild, size-preserving tilt toward high-loss groups (replacement for GroupWeights).
+    Base is ordinary ERM (every sample weight 1). Group weights come from a slowly moving average
+    of per-group loss, are shrunk toward 1 by `beta`, clipped to [lo, hi], and switched on only
+    after `warmup` calls so early noisy losses do not steer training."""
+    def __init__(self, n, tau=2.0, beta=0.5, mom=0.9, lo=0.5, hi=2.0, warmup=100):
+        self.n, self.tau, self.beta, self.mom, self.lo, self.hi, self.warmup = n, tau, beta, mom, lo, hi, warmup
+        self.ema = None
+        self.calls = 0
+
+    def __call__(self, loss_vec, gid):
+        self.calls += 1
+        d = loss_vec.device
+        if self.ema is None:
+            self.ema = torch.zeros(self.n, device=d)
+            self.seen = torch.zeros(self.n, dtype=torch.bool, device=d)
+        s = torch.zeros(self.n, device=d).index_add_(0, gid, loss_vec.detach())
+        c = torch.zeros(self.n, device=d).index_add_(0, gid, torch.ones_like(loss_vec))
+        present = c > 0
+        batch_mean = s / c.clamp(min=1)
+        self.ema = torch.where(present & self.seen, self.mom * self.ema + (1 - self.mom) * batch_mean,
+                               torch.where(present, batch_mean, self.ema))
+        self.seen = self.seen | present
+        if self.calls <= self.warmup or self.seen.sum() < 2:
+            return loss_vec.mean()
+        e = self.ema[self.seen]
+        q = torch.softmax(self.tau * self.ema / e.mean().clamp(min=1e-6), 0)
+        gq = torch.where(self.seen, self.n * q, torch.ones_like(q))
+        gw = (1 + self.beta * (gq - 1)).clamp(self.lo, self.hi)
+        w = gw[gid]
+        return (w * loss_vec).sum() / w.sum()

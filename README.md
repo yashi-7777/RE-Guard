@@ -35,3 +35,12 @@ multiple seeds, comparison with published specialised PAD architectures, and a l
 Train-on-print / test-on-replay: all three ~0.44 ACER (no transfer). Over 3 seeds (6 epochs) removing the group-aware loss
 gives 0.181 vs 0.273 with it; other ablations are within seed noise (SD ~0.013-0.016). Details and caveats: `paper/main.pdf`.
 `paper/` holds the LaTeX source (IEEEtran). Bibliography entries were written from memory/abstracts and must be verified before submission.
+
+## Real-attack check (added 2026-11-30)
+`experiments/run_real.py` runs RE-Guard variants and ResNet-18 on the CelebA-Spoof test split as mirrored on the Hugging Face hub
+(`nguyenkhoa/celeba-spoof-for-face-antispoofing-test`; download three parquet shards into one folder as `t0.parquet`, `t2.parquet`, `t3.parquet`,
+then `SHARDS_DIR=<folder> scripts/run_real_all.sh` and `python experiments/summarize_real.py results_real`).
+The decision rule for the redesigned group loss (`TiltedGroupWeights`) was written before the runs: `experiments/PREREGISTRATION.md`.
+Outcome (3 seeds): rule NOT met. ACER ERM 0.201 / original group loss 0.215 / tilted 0.199 / ResNet-18 0.164.
+Caveats: no subject IDs (possible subject overlap between shards, results likely optimistic), no skin-tone or attack-type labels,
+frames mostly normally exposed. **Check the original CelebA-Spoof terms of use before using or redistributing the data or publishing results.**

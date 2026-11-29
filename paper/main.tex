@@ -2,12 +2,12 @@
 \usepackage{cite,amsmath,graphicx,tikz,booktabs}
 \usepackage[T1]{fontenc}
 \begin{document}
-\title{RE-Guard: A Lightweight Illumination-Aware Face Presentation Attack Detector with Reliability-Based Abstention\\ \large Preliminary results on simulated attacks}
+\title{RE-Guard: A Lightweight Illumination-Aware Face Presentation Attack Detector with Reliability-Based Abstention\\ \large Preliminary results}
 \author{\IEEEauthorblockN{[Author name(s) to be completed]}
 \IEEEauthorblockA{\textit{[Affiliation(s) and e-mail to be completed]}}}
 \maketitle
 \begin{abstract}
-Face presentation attack detection (PAD) on a laptop webcam has to cope with dim light and with users whose skin reflects light very differently, and a hard accept/reject decision is a poor fit when the image is bad. We describe RE-Guard, a small custom convolutional network (0.26\,M parameters) for PAD with four new blocks: an illumination--reflectance separation block, a multi-scale spoof-texture difference block, a condition-guided feature modulation block, and a head that outputs both a PAD score and a reliability score. It is trained with a PAD loss, an illumination-consistency term between clean and dimmed copies of the same image, worst-cell group weighting and a reliability loss, and can abstain through per-cell conformal prediction sets. This version is evaluated only on real FairFace faces with \emph{simulated} print and replay attacks and simulated low light. On this smoke test RE-Guard reaches an ACER of 0.241 against 0.149 for ResNet-18 and 0.273 for MobileNetV3-Small, at 43 times fewer parameters than ResNet-18. Removing the group-aware loss lowers ACER to 0.181 (three-seed mean), level with ResNet-18 at the same short schedule, but we found this after the fact. The other ablations are within run-to-run noise, and no model transfers from simulated print to simulated replay attacks. Evaluation on real spoof data and real low-light webcam samples is still pending.
+Face presentation attack detection (PAD) on a laptop webcam has to cope with dim light and with users whose skin reflects light very differently, and a hard accept/reject decision is a poor fit when the image is bad. We describe RE-Guard, a small custom convolutional network (0.26\,M parameters) for PAD with four new blocks: an illumination--reflectance separation block, a multi-scale spoof-texture difference block, a condition-guided feature modulation block, and a head that outputs both a PAD score and a reliability score. It is trained with a PAD loss, an illumination-consistency term between clean and dimmed copies of the same image, worst-cell group weighting and a reliability loss, and can abstain through per-cell conformal prediction sets. We evaluate it on real FairFace faces with \emph{simulated} print/replay attacks and simulated low light, and then on real attacks from a CelebA-Spoof mirror. On the simulated smoke test RE-Guard reaches an ACER of 0.241 against 0.149 for ResNet-18 and 0.273 for MobileNetV3-Small, at 43 times fewer parameters than ResNet-18. Removing the group-aware loss lowers ACER to 0.181 (three-seed mean), level with ResNet-18 at the same short schedule, but we found this after the fact. The other ablations are within run-to-run noise, and no model transfers from simulated print to simulated replay attacks. A redesigned group loss, tested under a rule fixed in advance on real attacks (three seeds), did not give a measurable gain either, and ResNet-18 remains the more accurate model (ACER 0.164 vs.\ 0.199). Real low-light webcam evaluation and subject-disjoint, skin-tone-labelled data are still pending.
 \end{abstract}
 \begin{IEEEkeywords}
 face anti-spoofing, presentation attack detection, low light, skin tone, selective prediction, conformal prediction
@@ -18,6 +18,7 @@ face anti-spoofing, presentation attack detection, low light, skin tone, selecti
 \input{sec_setup}
 \input{sec_results_a}
 \input{sec_results_b}
+\input{sec_real}
 \input{sec_discuss}
 \input{sec_limits}
 \input{sec_concl}

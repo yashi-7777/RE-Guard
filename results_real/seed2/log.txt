@@ -1,0 +1,29 @@
+real protocol seed=2 train/val/test=3000/800/3000 epochs=6 mean-gray edges=[0.482 0.564] ITA edges=[0.113 0.361 0.544]
+  [rg_erm] epoch 1/6 loss 0.9258
+  [rg_erm] epoch 2/6 loss 0.8012
+  [rg_erm] epoch 3/6 loss 0.7184
+  [rg_erm] epoch 4/6 loss 0.6363
+  [rg_erm] epoch 5/6 loss 0.5129
+  [rg_erm] epoch 6/6 loss 0.4087
+rg_erm: ACER 0.2033 AUC 0.8795 worstCell 0.3444 ECE 0.0340 byExposure [0.276 0.191 0.237] (205s)
+  [rg_old] epoch 1/6 loss 0.9395
+  [rg_old] epoch 2/6 loss 0.8376
+  [rg_old] epoch 3/6 loss 0.7609
+  [rg_old] epoch 4/6 loss 0.6945
+  [rg_old] epoch 5/6 loss 0.5938
+  [rg_old] epoch 6/6 loss 0.4912
+rg_old: ACER 0.2170 AUC 0.8641 worstCell 0.3015 ECE 0.0236 byExposure [0.282 0.212 0.235] (195s)
+  [rg_tilt] epoch 1/6 loss 0.9258
+  [rg_tilt] epoch 2/6 loss 0.8069
+  [rg_tilt] epoch 3/6 loss 0.7338
+  [rg_tilt] epoch 4/6 loss 0.6505
+  [rg_tilt] epoch 5/6 loss 0.5397
+  [rg_tilt] epoch 6/6 loss 0.4387
+rg_tilt: ACER 0.2023 AUC 0.8795 worstCell 0.2971 ECE 0.0309 byExposure [0.27  0.205 0.214] (200s)
+  [resnet18] epoch 1/6 loss 0.6255
+  [resnet18] epoch 2/6 loss 0.5605
+  [resnet18] epoch 3/6 loss 0.5218
+  [resnet18] epoch 4/6 loss 0.4637
+  [resnet18] epoch 5/6 loss 0.3731
+  [resnet18] epoch 6/6 loss 0.2863
+resnet18: ACER 0.1737 AUC 0.9076 worstCell 0.3304 ECE 0.0199 byExposure [0.221 0.171 0.155] (191s)
