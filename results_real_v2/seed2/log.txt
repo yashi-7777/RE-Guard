@@ -1,0 +1,23 @@
+real protocol seed=2 train/val/test=3000/800/3000 epochs=6 mean-gray edges=[0.482 0.564] ITA edges=[0.113 0.361 0.544]
+  [lumispec_bce] epoch 1/6 loss 0.6731
+  [lumispec_bce] epoch 2/6 loss 0.5695
+  [lumispec_bce] epoch 3/6 loss 0.5040
+  [lumispec_bce] epoch 4/6 loss 0.4415
+  [lumispec_bce] epoch 5/6 loss 0.3826
+  [lumispec_bce] epoch 6/6 loss 0.3436
+lumispec_bce: ACER 0.1497 AUC 0.9247 worstCell 0.3759 ECE 0.0141 byExposure [0.21  0.137 0.143] (44s)
+  [lumi_nofreq] epoch 1/6 loss 0.6739
+  [lumi_nofreq] epoch 2/6 loss 0.5744
+  [lumi_nofreq] epoch 3/6 loss 0.5177
+  [lumi_nofreq] epoch 4/6 loss 0.4610
+  [lumi_nofreq] epoch 5/6 loss 0.4055
+  [lumi_nofreq] epoch 6/6 loss 0.3632
+lumi_nofreq: ACER 0.1637 AUC 0.9117 worstCell 0.3601 ECE 0.0240 byExposure [0.238 0.148 0.152] (38s)
+  [lumi_nogate] epoch 1/6 loss 0.6734
+  [lumi_nogate] epoch 2/6 loss 0.5729
+  [lumi_nogate] epoch 3/6 loss 0.5064
+  [lumi_nogate] epoch 4/6 loss 0.4535
+  [lumi_nogate] epoch 5/6 loss 0.3910
+  [lumi_nogate] epoch 6/6 loss 0.3534
+lumi_nogate: ACER 0.1577 AUC 0.9201 worstCell 0.2605 ECE 0.0116 byExposure [0.221 0.133 0.162] (41s)
+  [mobilenetv3] epoch 1/6 loss 0.6773

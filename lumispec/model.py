@@ -96,8 +96,9 @@ class Probe(nn.Module):
 
 
 class LumiSpec(nn.Module):
-    def __init__(self):
+    def __init__(self, use_freq=True, use_gate=True):
         super().__init__()
+        self.use_freq, self.use_gate = use_freq, use_gate
         self.spatial = nn.Sequential(
             CDConv(3, 16, 2), CDConv(16, 24, 2),
             IRB(24, 32, 2), IRB(32, 48), IRB(48, 48), IRB(48, 64))
@@ -108,8 +109,11 @@ class LumiSpec(nn.Module):
         self.mask = nn.Conv2d(96, 1, 1)
 
     def forward(self, x):
-        fs, ff = self.spatial(x), self.freq(x)
+        fs = self.spatial(x)
+        ff = self.freq(x) if self.use_freq else torch.zeros_like(fs)
         g, s = self.probe(x)
+        if not self.use_gate:
+            g = torch.full_like(g, 0.5)
         g4 = g[:, :, None, None]
         f = self.fuse(torch.cat([g4 * fs, (1 - g4) * ff], 1))
         return self.fc(f.mean((2, 3))).squeeze(1), self.mask(f), g, s

@@ -12,8 +12,18 @@ from reguard import sim
 from reguard.model import REGuard
 from reguard.losses import GroupWeights, TiltedGroupWeights, illum_consistency, total_loss
 import run_smoke as S
+from lumispec.model import LumiSpec
 
-MODELS = {'rg_erm': ('reguard', None), 'rg_old': ('reguard', 'old'), 'rg_tilt': ('reguard', 'tilt'), 'resnet18': ('resnet18', None)}
+
+class LSWrap(nn.Module):
+    def __init__(self, **kw):
+        super().__init__(); self.m = LumiSpec(**kw)
+    def forward(self, x):
+        return self.m(x.contiguous())[0][:, None]
+
+MODELS = {'rg_erm': ('reguard', None), 'rg_old': ('reguard', 'old'), 'rg_tilt': ('reguard', 'tilt'), 'resnet18': ('resnet18', None),
+          'mobilenetv3': ('mobilenetv3', None), 'lumispec': ('lumispec', 'cons'), 'lumispec_bce': ('lumispec', None),
+          'lumi_nofreq': ('lumispec', None), 'lumi_nogate': ('lumispec', None)}
 
 
 def load_shard(path, n_each, rng, size=64):
@@ -54,7 +64,7 @@ def build(path, n_each, rng, edges=None, train=False):
 def train_one(name, tr, cid_b, cid_d, epochs, bs, lr, seed, log):
     base, mode = MODELS[name]
     torch.manual_seed(seed); torch.set_num_threads(2)
-    model = S.build_model(base)
+    model = (LSWrap(use_freq=name != 'lumi_nofreq', use_gate=name != 'lumi_nogate') if base == 'lumispec' else S.build_model(base))
     is_rg = isinstance(model, REGuard)
     xb, xd = S.to_t(tr['xb']), S.to_t(tr['xd'])
     y = torch.from_numpy(tr['y']).float()
@@ -80,6 +90,8 @@ def train_one(name, tr, cid_b, cid_d, epochs, bs, lr, seed, log):
             else:
                 lg, _ = S.forward(model, torch.cat([a, b]), None)
                 loss = nn.functional.binary_cross_entropy_with_logits(lg, torch.cat([y[idx], y[idx]]))
+                if mode == 'cons':
+                    h = len(idx); loss = loss + 0.5 * ((lg[:h] - lg[h:]) ** 2).mean()
             opt.zero_grad(); loss.backward(); opt.step(); sched.step(); tot += loss.item() * len(idx)
         log(f'  [{name}] epoch {ep + 1}/{epochs} loss {tot / n:.4f}')
     return model
