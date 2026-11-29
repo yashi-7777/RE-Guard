@@ -1,0 +1,32 @@
+\subsection{Ablation and run-to-run variation}\label{sec:abl}\label{sec:seeds}
+Table~\ref{tab:abl} removes one component at a time from RE-Guard (6 epochs, one run each, shorter than the main comparison to fit the compute budget). To know how much of any difference is noise, we repeated three models with three different seeds (different data draw and initialisation, Table~\ref{tab:seeds}). The seed-to-seed standard deviation of ACER is about 0.012--0.016, so a difference smaller than roughly 0.03 between two single runs should be treated as inconclusive.
+
+By that yardstick, most of the ablation is inconclusive. Removing the IRSB (+0.016), the CGFIB (+0.015) or the FARH loss (+0.022) made ACER slightly worse, and removing the illumination-consistency term made it worse by 0.025, but each of these is within about two standard deviations of the noise. Removing the MSTDB went the other way (0.236 against 0.258), which is also within noise. We therefore cannot claim, from this experiment, that any of the four new blocks improves accuracy, and the ablation does not establish the contribution of each module.
+
+The one effect that clearly exceeds the noise is the group-aware loss, and it goes against us. Without the group weighting, ACER is 0.162, 0.191 and 0.188 over the three seeds (mean 0.181) against 0.258, 0.281 and 0.280 with it (mean 0.273). RE-Guard without group weighting then matches ResNet-18 trained for the same 6 epochs (0.186 $\pm$ 0.012) with about 43 times fewer parameters. We want to flag how this came about: we found it by looking at the test results of an ablation, so it is a post-hoc observation and not a pre-planned comparison, and the headline RE-Guard numbers in Table~\ref{tab:main} are for the full objective as originally designed. A plausible reading is that the exponentiated-gradient weights, driven by twelve cells with about 65 samples each in a validation-sized signal, chase noisy cells and destabilise training in a short schedule, but we did not test that explanation. The group-aware part of the objective needs to be redesigned and re-evaluated on fresh data before anything about it is claimed.
+
+\begin{table}[t]
+\caption{Ablation, 6 epochs, one run each (seed 0). Compare differences against the seed spread in Table~\ref{tab:seeds}.}
+\label{tab:abl}
+\centering
+\begin{tabular}{lrccccc}
+\hline
+Variant & Par.\,(k) & ACER & AUC & W.\,race & W.\,cell & ECE \\
+\hline
+\input{tables/ablation.tex}\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{ACER over three seeds (6 epochs).}
+\label{tab:seeds}
+\centering
+\begin{tabular}{lcccc}
+\hline
+Model & Seed 0 & Seed 1 & Seed 2 & Mean $\pm$ SD \\
+\hline
+\input{tables/seeds.tex}\\
+\hline
+\end{tabular}
+\end{table}

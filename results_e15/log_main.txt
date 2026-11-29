@@ -1,0 +1,49 @@
+protocol=main train/val/test=3000/800/2000 epochs=15 seed=0
+  [reguard] epoch 1/15 loss 1.0469
+  [reguard] epoch 2/15 loss 0.9259
+  [reguard] epoch 3/15 loss 0.8402
+  [reguard] epoch 4/15 loss 0.8634
+  [reguard] epoch 5/15 loss 0.8116
+  [reguard] epoch 6/15 loss 0.8103
+  [reguard] epoch 7/15 loss 0.6973
+  [reguard] epoch 8/15 loss 0.7016
+  [reguard] epoch 9/15 loss 0.7098
+  [reguard] epoch 10/15 loss 0.6369
+  [reguard] epoch 11/15 loss 0.6690
+  [reguard] epoch 12/15 loss 0.5485
+  [reguard] epoch 13/15 loss 0.5058
+  [reguard] epoch 14/15 loss 0.4556
+  [reguard] epoch 15/15 loss 0.4229
+reguard: ACER 0.2413 AUC 0.8446 worstRace 0.2643 worstCell 0.3511 ECE 0.0295 params 260787 MFLOPs 34.9 (520s)
+  [resnet18] epoch 1/15 loss 0.6581
+  [resnet18] epoch 2/15 loss 0.5892
+  [resnet18] epoch 3/15 loss 0.5306
+  [resnet18] epoch 4/15 loss 0.4828
+  [resnet18] epoch 5/15 loss 0.4688
+  [resnet18] epoch 6/15 loss 0.4458
+  [resnet18] epoch 7/15 loss 0.3880
+  [resnet18] epoch 8/15 loss 0.3571
+  [resnet18] epoch 9/15 loss 0.3068
+  [resnet18] epoch 10/15 loss 0.2978
+  [resnet18] epoch 11/15 loss 0.2244
+  [resnet18] epoch 12/15 loss 0.1905
+  [resnet18] epoch 13/15 loss 0.1517
+  [resnet18] epoch 14/15 loss 0.1207
+  [resnet18] epoch 15/15 loss 0.1069
+resnet18: ACER 0.1487 AUC 0.9329 worstRace 0.1809 worstCell 0.3149 ECE 0.0264 params 11177025 MFLOPs 148.0 (507s)
+  [mobilenetv3] epoch 1/15 loss 0.6914
+  [mobilenetv3] epoch 2/15 loss 0.6644
+  [mobilenetv3] epoch 3/15 loss 0.5846
+  [mobilenetv3] epoch 4/15 loss 0.5182
+  [mobilenetv3] epoch 5/15 loss 0.4340
+  [mobilenetv3] epoch 6/15 loss 0.3560
+  [mobilenetv3] epoch 7/15 loss 0.3083
+  [mobilenetv3] epoch 8/15 loss 0.2493
+  [mobilenetv3] epoch 9/15 loss 0.2238
+  [mobilenetv3] epoch 10/15 loss 0.2014
+  [mobilenetv3] epoch 11/15 loss 0.1656
+  [mobilenetv3] epoch 12/15 loss 0.1339
+  [mobilenetv3] epoch 13/15 loss 0.0943
+  [mobilenetv3] epoch 14/15 loss 0.0684
+  [mobilenetv3] epoch 15/15 loss 0.0607
+mobilenetv3: ACER 0.2735 AUC 0.8237 worstRace 0.3126 worstCell 0.4460 ECE 0.0654 params 1518881 MFLOPs 5.5 (97s)

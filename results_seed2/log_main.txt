@@ -1,0 +1,22 @@
+protocol=main train/val/test=3000/800/2000 epochs=6 seed=2
+  [reguard] epoch 1/6 loss 1.0092
+  [reguard] epoch 2/6 loss 0.9345
+  [reguard] epoch 3/6 loss 0.9699
+  [reguard] epoch 4/6 loss 0.8838
+  [reguard] epoch 5/6 loss 0.8304
+  [reguard] epoch 6/6 loss 0.7330
+reguard: ACER 0.2803 AUC 0.7904 worstRace 0.3120 worstCell 0.3885 ECE 0.0312 params 260787 MFLOPs 34.9 (240s)
+  [abl_no_group] epoch 1/6 loss 0.9933
+  [abl_no_group] epoch 2/6 loss 0.7360
+  [abl_no_group] epoch 3/6 loss 0.4980
+  [abl_no_group] epoch 4/6 loss 0.3714
+  [abl_no_group] epoch 5/6 loss 0.2729
+  [abl_no_group] epoch 6/6 loss 0.2030
+abl_no_group: ACER 0.1885 AUC 0.9025 worstRace 0.2533 worstCell 0.4197 ECE 0.0456 params 260787 MFLOPs 34.9 (213s)
+  [resnet18] epoch 1/6 loss 0.6538
+  [resnet18] epoch 2/6 loss 0.5846
+  [resnet18] epoch 3/6 loss 0.5327
+  [resnet18] epoch 4/6 loss 0.4575
+  [resnet18] epoch 5/6 loss 0.3624
+  [resnet18] epoch 6/6 loss 0.2804
+resnet18: ACER 0.1725 AUC 0.9020 worstRace 0.2078 worstCell 0.2971 ECE 0.0432 params 11177025 MFLOPs 148.0 (200s)

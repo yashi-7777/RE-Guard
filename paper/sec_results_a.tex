@@ -1,0 +1,83 @@
+\section{Results}\label{sec:results}
+All numbers in this section come from the simulated-attack protocol of Section~\ref{sec:setup}. They come from one training run per model unless stated, so differences of a few points should not be over-read (Section~\ref{sec:seeds}).
+
+\subsection{Main comparison}
+Table~\ref{tab:main} gives the headline numbers. ResNet-18 is the most accurate model here: its ACER is 0.149 against 0.241 for RE-Guard and 0.273 for MobileNetV3-Small, and the bootstrap intervals do not overlap. RE-Guard is not a win on accuracy in this experiment. What it offers is size: 0.26\,M parameters against 11.2\,M for ResNet-18 and 1.5\,M for MobileNetV3, and 35\,MFLOPs against 148 for ResNet-18, with similar single-image CPU latency to ResNet-18 at this resolution (4.8 vs.\ 5.0\,ms). MobileNetV3-Small is cheaper in operations (5.5\,MFLOPs) and faster (2.8\,ms) but less accurate than RE-Guard, and its worst-cell error is the highest of the three.
+
+\begin{table*}[t]
+\caption{Main comparison, simulated attacks, 15 epochs, single run. ACER with 95\% bootstrap interval; worst race = worst ACER over seven FairFace race groups; worst cell = worst ACER over twelve reflectance$\times$exposure cells; lower is better except AUC.}
+\label{tab:main}
+\centering
+\begin{tabular}{lrrrcccc c}
+\hline
+Model & Params (M) & MFLOPs & ms/img & ACER [95\% CI] & AUC & Worst race & Worst cell & ECE \\
+\hline
+\input{tables/main.tex}\\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Exposure and groups}
+Table~\ref{tab:expo} splits ACER by exposure. All three models get worse as light drops, which is the expected direction. RE-Guard degrades less in absolute terms (0.187 to 0.311, an increase of 0.124) than ResNet-18 (0.042 to 0.244, an increase of 0.202) or MobileNetV3-Small (0.036 to 0.407). We would not call this robustness, though: RE-Guard is also much worse than the other two on normally exposed frames, so part of its flatter profile is simply a higher starting error. In the dark, ResNet-18 is still ahead (0.244 vs.\ 0.311).
+
+\begin{table}[t]
+\caption{ACER by exposure level (15 epochs, single run).}
+\label{tab:expo}
+\centering
+\begin{tabular}{lccc}
+\hline
+Model & Normal & Dim & Dark \\
+\hline
+\input{tables/exposure.tex}\\
+\hline
+\end{tabular}
+\end{table}
+
+Across the seven race groups, RE-Guard's ACER ranges from 0.200 (Latino) to 0.264 (Indian), a spread of 0.064; for ResNet-18 the range is 0.120 (Southeast Asian) to 0.181 (Black), a spread of 0.061. The spreads are similar, and the group with the highest error differs between models, so we do not read a skin-tone effect into them. The cell-level picture is noisier: with about 170 test samples per cell, one cell's ACER moves by several points on a handful of samples.
+
+\subsection{Reliability, selective risk and conformal coverage}
+Table~\ref{tab:sel} shows the error on the 90\% most confident samples and the area under the risk--coverage curve. The FARH reliability score of RE-Guard gives 0.226 and 0.133, compared with 0.118 and 0.044 for the ResNet-18 using plain $|p-0.5|$ confidence. In other words, the learned reliability head did not beat the simple confidence of a stronger classifier. We did not run RE-Guard with $|p-0.5|$ confidence, so we cannot say whether FARH helps relative to the same network without it; the ablation in Section~\ref{sec:abl} is the closest evidence we have.
+
+\begin{table}[t]
+\caption{Selective prediction: error among the 90\% most-confident samples and area under the risk--coverage curve.}
+\label{tab:sel}
+\centering
+\begin{tabular}{llcc}
+\hline
+Model & Confidence & Err@90\% & AURC \\
+\hline
+\input{tables/selective.tex}\\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:conf} reports the conformal step with $\alpha=0.1$ (target coverage 0.90). Overall coverage is close to target for every model (0.90 for RE-Guard with per-cell thresholds). The cell-wise guarantee is tighter than a single global threshold in one respect: the lowest per-cell coverage for RE-Guard is 0.832 with per-cell thresholds and 0.785 with a global one. The price is abstention, 35\% of test samples for RE-Guard against 26\% for ResNet-18. The minimum is still below 0.90 because each cell has only about 65 calibration samples, so the finite-sample slack is large. Larger calibration sets per cell would be needed to say anything firmer.
+
+\begin{table}[t]
+\caption{Conformal prediction sets, $\alpha=0.1$, thresholds per cell or global. Coverage and lowest-cell coverage (target 0.90), fraction abstained, error among non-abstained samples.}
+\label{tab:conf}
+\centering
+\begin{tabular}{llcccc}
+\hline
+Model & Thr. & Cov. & Min cell & Abstain & Sel.\ err \\
+\hline
+\input{tables/conformal.tex}\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Unseen attack type}
+As a small stand-in for cross-dataset testing we trained on live plus simulated print attacks and tested on live plus simulated replay attacks (Table~\ref{tab:cross}). Every model fails: ACER is 0.44 for all three with the threshold frozen on the print-only validation set, and AUC is 0.65--0.73. The error is almost entirely missed attacks (APCER 0.75 for RE-Guard, 0.81 for ResNet-18). The conformal sets also lose their guarantee under this shift: coverage falls to 0.65 for RE-Guard, 0.54 for ResNet-18 and 0.76 for MobileNetV3-Small against a target of 0.90, which is what one expects when calibration and test data are no longer exchangeable. Whatever generalisation to new attack types RE-Guard might have, this experiment gives no sign of it.
+
+\begin{table*}[t]
+\caption{Train on print, test on replay (simulated), 15 epochs, single run; threshold fixed on print-only validation data.}
+\label{tab:cross}
+\centering
+\begin{tabular}{lrrrcccc c}
+\hline
+Model & Params (M) & MFLOPs & ms/img & ACER [95\% CI] & AUC & Worst race & Worst cell & ECE \\
+\hline
+\input{tables/cross.tex}\\
+\hline
+\end{tabular}
+\end{table*}

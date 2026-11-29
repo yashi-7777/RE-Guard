@@ -1,0 +1,64 @@
+protocol=main train/val/test=3000/800/2000 epochs=6 seed=0
+  [reguard] epoch 1/6 loss 1.0235
+  [reguard] epoch 2/6 loss 0.8629
+  [reguard] epoch 3/6 loss 0.8239
+  [reguard] epoch 4/6 loss 0.7425
+  [reguard] epoch 5/6 loss 0.6600
+  [reguard] epoch 6/6 loss 0.6086
+reguard: ACER 0.2579 AUC 0.8079 worstRace 0.3284 worstCell 0.4088 ECE 0.0297 params 260787 MFLOPs 34.9 (211s)
+  [resnet18] epoch 1/6 loss 0.6830
+  [resnet18] epoch 2/6 loss 0.5744
+  [resnet18] epoch 3/6 loss 0.5133
+  [resnet18] epoch 4/6 loss 0.4410
+  [resnet18] epoch 5/6 loss 0.3847
+  [resnet18] epoch 6/6 loss 0.3045
+resnet18: ACER 0.1934 AUC 0.8873 worstRace 0.2142 worstCell 0.3480 ECE 0.0234 params 11177025 MFLOPs 148.0 (210s)
+  [mobilenetv3] epoch 1/6 loss 0.6873
+  [mobilenetv3] epoch 2/6 loss 0.6182
+  [mobilenetv3] epoch 3/6 loss 0.5170
+  [mobilenetv3] epoch 4/6 loss 0.3945
+  [mobilenetv3] epoch 5/6 loss 0.3111
+  [mobilenetv3] epoch 6/6 loss 0.2725
+mobilenetv3: ACER 0.4988 AUC 0.4947 worstRace 0.5467 worstCell 0.5746 ECE 0.0124 params 1518881 MFLOPs 5.5 (45s)
+  [abl_no_irsb] epoch 1/6 loss 0.8833
+  [abl_no_irsb] epoch 2/6 loss 0.8185
+  [abl_no_irsb] epoch 3/6 loss 0.7781
+  [abl_no_irsb] epoch 4/6 loss 0.7910
+  [abl_no_irsb] epoch 5/6 loss 0.6790
+  [abl_no_irsb] epoch 6/6 loss 0.6040
+abl_no_irsb: ACER 0.2740 AUC 0.8082 worstRace 0.3036 worstCell 0.4303 ECE 0.0401 params 262130 MFLOPs 36.4 (176s)
+  [abl_no_mstdb] epoch 1/6 loss 1.0162
+  [abl_no_mstdb] epoch 2/6 loss 0.8385
+  [abl_no_mstdb] epoch 3/6 loss 0.7883
+  [abl_no_mstdb] epoch 4/6 loss 0.7342
+  [abl_no_mstdb] epoch 5/6 loss 0.7110
+  [abl_no_mstdb] epoch 6/6 loss 0.6650
+abl_no_mstdb: ACER 0.2355 AUC 0.8412 worstRace 0.2816 worstCell 0.3681 ECE 0.0295 params 252179 MFLOPs 30.2 (85s)
+  [abl_no_cgfib] epoch 1/6 loss 1.0230
+  [abl_no_cgfib] epoch 2/6 loss 0.8666
+  [abl_no_cgfib] epoch 3/6 loss 0.8395
+  [abl_no_cgfib] epoch 4/6 loss 0.7853
+  [abl_no_cgfib] epoch 5/6 loss 0.6934
+  [abl_no_cgfib] epoch 6/6 loss 0.6311
+abl_no_cgfib: ACER 0.2726 AUC 0.7949 worstRace 0.3254 worstCell 0.4393 ECE 0.0325 params 230163 MFLOPs 34.9 (227s)
+  [abl_no_farh] epoch 1/6 loss 0.8168
+  [abl_no_farh] epoch 2/6 loss 0.6893
+  [abl_no_farh] epoch 3/6 loss 0.6596
+  [abl_no_farh] epoch 4/6 loss 0.6163
+  [abl_no_farh] epoch 5/6 loss 0.5460
+  [abl_no_farh] epoch 6/6 loss 0.5532
+abl_no_farh: ACER 0.2802 AUC 0.7817 worstRace 0.3306 worstCell 0.4076 ECE 0.0443 params 260787 MFLOPs 34.9 (217s)
+  [abl_no_group] epoch 1/6 loss 1.0004
+  [abl_no_group] epoch 2/6 loss 0.6458
+  [abl_no_group] epoch 3/6 loss 0.4446
+  [abl_no_group] epoch 4/6 loss 0.3473
+  [abl_no_group] epoch 5/6 loss 0.2785
+  [abl_no_group] epoch 6/6 loss 0.2220
+abl_no_group: ACER 0.1624 AUC 0.9193 worstRace 0.1863 worstCell 0.3175 ECE 0.0338 params 260787 MFLOPs 34.9 (209s)
+  [abl_no_cons] epoch 1/6 loss 0.8943
+  [abl_no_cons] epoch 2/6 loss 0.8125
+  [abl_no_cons] epoch 3/6 loss 0.7847
+  [abl_no_cons] epoch 4/6 loss 0.7444
+  [abl_no_cons] epoch 5/6 loss 0.6712
+  [abl_no_cons] epoch 6/6 loss 0.6282
+abl_no_cons: ACER 0.2834 AUC 0.7886 worstRace 0.3314 worstCell 0.4084 ECE 0.0260 params 260787 MFLOPs 34.9 (197s)

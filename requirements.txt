@@ -1,0 +1,8 @@
+torch>=2.2
+torchvision
+numpy
+opencv-python
+pandas
+pyarrow
+scikit-learn
+matplotlib

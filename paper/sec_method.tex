@@ -1,0 +1,31 @@
+\section{Method}\label{sec:method}
+Fig.~\ref{fig:arch} gives the overall layout. An RGB face crop passes through a two-layer stem, the IRSB, three MSTDB stages with a CGFIB after each, and finally the FARH head. Two kinds of side information go in alongside the image: four exposure statistics computed from the crop itself (mean gray level, fraction of clipped-bright and clipped-dark pixels, and a gradient-based sharpness value) and one scalar skin-reflectance value. Together with a pooled illumination feature produced inside the IRSB they form a 21-dimensional condition vector $\mathbf{c}$.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.9\textwidth}{!}{\input{fig_arch.tex}}
+\caption{RE-Guard layout. The condition vector $\mathbf{c}$ (reflectance, exposure statistics, pooled illumination feature) modulates the forensic stream in each CGFIB and feeds the head.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Illumination--Reflectance Separation Block}
+Given stem features $F$, the IRSB estimates a smooth illumination map $L=\sigma(\mathrm{conv}_{1\times1}(\mathrm{avgpool}_{9\times9}(F)))$ and an appearance term $A=\phi(F/(L+0.1))$, where $\phi$ is a $3{\times}3$ conv--BN--ReLU. This is in the spirit of Retinex~\cite{land1971retinex}. The residual $R=\psi(F-A\odot L)$ keeps what the decomposition does not explain, so spoof-specific traces are not discarded together with the illumination. $A$ and $R$ are concatenated and carried forward; a small convolution over $[L,\,L-\bar L]$ gives an illumination feature that is pooled into $\mathbf{c}$.
+
+\subsection{Multi-Scale Spoof Texture Difference Block}
+After a $1{\times}1$ projection, three depthwise $3{\times}3$ convolutions with dilation 1, 2 and 4 produce fine, medium and large-scale features $f_1,f_2,f_3$. Fine scales respond to print grain and screen moir\'e, larger ones to smoother shading and bezel-like structure. The block fuses $[f_1,f_2,f_3,\,f_1-f_2,\,f_2-f_3]$ with a $1{\times}1$ convolution, so the cross-scale differences are explicit inputs rather than something the network has to rediscover. A strided $1{\times}1$ shortcut is added. Three such stages take the width from 48 to 128 channels.
+
+\subsection{Condition-Guided Feature Interaction Block}
+A two-layer MLP maps $\mathbf{c}$ to a per-channel scale $\gamma$, shift $\beta$ and gate $g$, and the block outputs $x\odot(1+\tanh\gamma)\odot\sigma(g+2)+\beta$, a FiLM-style~\cite{perez2018film} modulation with a gate initialised near open. The point is that the same texture cue should not be weighted the same way in a dim, noisy frame and in a bright one.
+
+\subsection{Fairness-Aware Reliability Head}
+The head concatenates the pooled features with $\mathbf{c}$, passes them through a 64-unit layer, and produces a PAD logit $z$ and a reliability logit $\rho$. $\rho$ is trained to predict whether the PAD decision is correct. At test time, abstention can use either $\rho$ or a conformal rule described below. We call the head ``fairness-aware'' only in the sense that it is trained under the group weighting of the next subsection and evaluated per group; we do not claim that it equalises anything.
+
+\subsection{Training objective}
+For a clean/dim pair of the same sample we minimise
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{\mathrm{PAD}}^{\mathrm{grp}}+\lambda_c\mathcal{L}_{\mathrm{ill}}+\lambda_r\mathcal{L}_{\mathrm{rel}},\quad \lambda_c{=}0.5,\ \lambda_r{=}0.3 .
+\end{equation}
+$\mathcal{L}_{\mathrm{PAD}}^{\mathrm{grp}}$ is binary cross-entropy with exponentiated-gradient weights over the twelve reflectance$\times$exposure cells, updated as $q_g\leftarrow q_g e^{\eta \ell_g}$ with $\eta{=}0.5$, as in group-DRO~\cite{sagawa2020groupdro}. $\mathcal{L}_{\mathrm{ill}}$ is the relative $\ell_1$ distance between the pooled appearance vectors of the clean and dim image, plus a small total-variation penalty on $L$, so that $A$ changes little when only the light changes. $\mathcal{L}_{\mathrm{rel}}$ is binary cross-entropy of $\rho$ against the correctness of the (detached) PAD decision.
+
+\subsection{Per-cell conformal abstention}
+On a held-out calibration set we compute, for each cell, the $\lceil (n_g+1)(1-\alpha)\rceil$-th smallest nonconformity score $1-p(y\mid x)$, with $\alpha{=}0.1$. At test time the prediction set contains every class whose score is below the cell threshold; the system abstains unless the set is a single class. Under exchangeability within a cell this gives at least $1-\alpha$ coverage for that cell~\cite{angelopoulos2021gentle}. Under a live attacker the assumption can fail~\cite{liu2024cpadv}, and we do not test that here.
