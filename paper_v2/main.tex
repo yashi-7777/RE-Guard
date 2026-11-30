@@ -1,0 +1,215 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,graphicx,tikz,booktabs,array}
+\usepackage[T1]{fontenc}
+\begin{document}
+\title{KiYa-LumiSpec: An Illumination-Aware Lightweight Face Presentation Attack Detector with Homomorphic Frequency Cues}
+\author{\IEEEauthorblockN{\small Kirti Khurana\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\scriptsize\textit{Dept.\ of Electronics and Communication}\\\textit{Engineering with AI and ML}\\\textit{Netaji Subhas University of Technology}\\New Delhi, India\\kirti.khurana200@gmail.com}
+\and
+\IEEEauthorblockN{\small Yashasvi\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\scriptsize\textit{Dept.\ of Electronics and Communication}\\\textit{Engineering with AI and ML}\\\textit{Netaji Subhas University of Technology}\\New Delhi, India\\yashasvi.ug23@nsut.ac.in}
+\and
+\IEEEauthorblockN{\small Rashmi Gupta}
+\IEEEauthorblockA{\scriptsize\textit{Dept.\ of Electronics and Communication}\\\textit{Engineering with AI and ML}\\\textit{Netaji Subhas University of Technology}\\New Delhi, India\\rashmi.gupta@nsut.ac.in}
+\and
+\IEEEauthorblockN{\small Aarti Jain}
+\IEEEauthorblockA{\scriptsize\textit{Dept.\ of Electronics and Communication}\\\textit{Engineering with AI and ML}\\\textit{Netaji Subhas University of Technology}\\New Delhi, India\\aarti.jain@nsut.ac.in}
+\thanks{\IEEEauthorrefmark{1}These authors contributed equally to this work.}}
+\maketitle
+\begin{abstract}
+Face presentation attack detection (PAD) tends to get worse when the lighting changes, and small models that could run on a phone or laptop are rarely tested for it. This paper describes KiYa-LumiSpec, a single-frame RGB detector with two branches. The spatial branch uses central-difference convolutions. The frequency branch works on $8{\times}8$ block DCT coefficients of log-luminance, so a global change in brightness leaves all the AC coefficients unchanged. A small illumination probe, which looks only at the image being tested, decides how much each branch counts. We tested it on real attacks from a CelebA-Spoof mirror at $112{\times}112$. Trained from scratch, a 72k-parameter version reaches an ACER of 0.051, against 0.115 for a ResNet-18 trained the same way, with about 26 times fewer FLOPs. With a pretrained ResNet-18 trunk it reaches 0.029, against 0.039 for the pretrained ResNet-18 alone, with about 14 times fewer parameters; the confidence intervals touch, so we do not call this settled. All of this is from one seed and a split that is not subject-disjoint. Cross-dataset, fairness and real low-light tests are still to be done.
+\end{abstract}
+\begin{IEEEkeywords}
+Face presentation attack detection, illumination robustness, frequency-domain features, DCT, lightweight networks, central-difference convolution, ablation study.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Phones, laptops and door kiosks all unlock with a face, and all of them need to know whether that face is a real person or a photo or a screen. The detector has to run on a small CPU, and it has to keep working in a dim room. Most recent PAD work chases accuracy across datasets with large pretrained backbones \cite{flip2023,cfpl2024}. Small RGB-only models are studied on the side \cite{light2023,caso2026}. Frequency cues, such as moir\'e from a replayed screen, are popular too, but a spectrum taken from the raw image shifts every time the exposure shifts.
+
+Our earlier model, RE-Guard, tried to deal with this and did not do well. It was worse than ResNet-18, its group-aware loss lowered accuracy, and its skin-tone proxy needed the clean image, which a real device never has. Looking back at that work and at the literature, we see three problems that keep coming back.
+\begin{enumerate}
+\item \emph{Exposure-dependent frequency cues.} A spectrum of the raw image changes with brightness, so a small network has to learn the same cue again at every exposure.
+\item \emph{Cues that need a reference.} Some illumination or skin-tone features are computed from a clean image that is not available at test time.
+\item \emph{Claims beyond the evidence.} Simulated attacks, loss terms that help on paper and coverage guarantees that assume matching data have all been reported as if they carried over to real conditions.
+\end{enumerate}
+This paper takes the first two on directly and is careful about the third. Our contributions are:
+\begin{itemize}
+\item[(i)] a frequency branch on log-luminance, where a global gain changes only the DC term of each block;
+\item[(ii)] an illumination probe that uses only the observed image, and a gate that mixes the spatial and frequency features;
+\item[(iii)] a comparison with ResNet-18 on real attacks, from scratch and with pretrained trunks, with ablations;
+\item[(iv)] a plain account of what failed, namely the consistency loss, the group loss and the MobileNetV3 stem; and
+\item[(v)] an open implementation with unit tests at github.com/yashi-7777/RE-Guard.
+\end{itemize}
+
+\section{Related Work and Gap Analysis}
+Surveys sort PAD into pixel-wise supervision, domain generalisation and domain adaptation \cite{yu2021survey,pixel2021}. Table~\ref{tab:gap} lists the closest recent work and the gap we see in each. We read these papers at abstract level, and we did not run a systematic prior-art search, so ``gap'' means gap in what we read.
+\begin{table*}[t]
+\caption{Related work and the gap we see in each.}
+\label{tab:gap}
+\centering\footnotesize
+\begin{tabular}{p{2.6cm}p{3.6cm}p{5.6cm}p{3.6cm}}
+\toprule
+Work & Approach & Gap we see & Addressed here?\\
+\midrule
+FLIP \cite{flip2023} & CLIP-initialised ViT, language guidance & Large backbone; not for a CPU-only device & No; we do not match CLIP-class accuracy\\
+CFPL-FAS \cite{cfpl2024} & Prompt learning without domain labels & Same family; compute cost not the focus & No\\
+Lightweight study \cite{light2023} & Compact networks on PAD benchmarks & Illumination change is not the subject & Partly; we test one illumination-aware design\\
+CASO-PAD \cite{caso2026} & Content-adaptive spatial operators, mobile-class & No illumination-invariant frequency cue stated in the abstract & Partly; same size class, different idea\\
+Fairness in PAD \cite{fang2022fair,race2022} & Demographic and threshold analysis & Not combined with a compact model or with low light & No; no skin-tone data in this study\\
+RE-Guard (ours) & Reflectance block, group loss, ITA input & Needed a clean image; group loss hurt; worse than ResNet-18 & Yes for the reference problem; the rest dropped\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Preliminaries}
+\emph{Metrics.} APCER is the share of attacks accepted as live, BPCER the share of live faces rejected, and ACER is their mean, following ISO/IEC 30107-3. We fix the decision threshold on validation data and never on the test set.
+
+\emph{Block DCT.} Splitting a luminance map into $8{\times}8$ blocks and applying the 2-D DCT gives 64 coefficients per block. The first is the block mean (DC). The other 63 (AC) describe texture from coarse to fine. Moir\'e and halftone patterns put most of their energy in the mid to high AC terms.
+
+\emph{Central-difference convolution.} A $3{\times}3$ central-difference convolution (CDC) subtracts a scaled copy of the centre pixel times the kernel sum from an ordinary convolution, which makes the layer respond to local gradients \cite{pixel2021}.
+
+\section{System Overview}
+KiYa-LumiSpec takes an RGB crop in $[0,1]$ and runs three things in parallel (Fig.~\ref{fig:arch}): a spatial branch, a homomorphic DCT branch and an illumination probe. The probe produces a gate that weights the two branches, a $1{\times}1$ convolution mixes them, and a linear head gives the live/spoof logit. A $1{\times}1$ mask head can supply dense supervision. Calibration is applied afterwards and is not part of the results below.
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,box/.style={draw,rounded corners=2pt,minimum height=0.9cm,align=center},new/.style={draw,rounded corners=2pt,minimum height=0.9cm,align=center,fill=blue!10,thick},>=stealth]
+\node[box] (in) at (0.9,0) {RGB crop\\$112{\times}112$};
+\node[box] (sp) at (5.0,1.5) {Spatial branch: CDC stem,\\inverted-residual stages};
+\node[box] (pr) at (5.0,0) {Illumination probe: low-pass $L$,\\4 exposure statistics};
+\node[new] (fr) at (5.0,-1.5) {Homomorphic DCT branch:\\log-luminance, $8{\times}8$ block DCT};
+\node[new] (fu) at (10.2,0) {Gated fusion\\$g\odot F_s,\ (1-g)\odot F_f$};
+\node[box] (hd) at (14.0,1.0) {PAD head\\logit, mask};
+\node[new] (ca) at (14.0,-1.0) {Calibration\\per-bin $T_b$, abstain};
+\draw[->] (in.east) -- ++(0.6,0) |- (sp.west);
+\draw[->] (in.east) -- (pr.west);
+\draw[->] (in.east) -- ++(0.6,0) |- (fr.west);
+\draw[->] (sp.east) -- ++(0.5,0) |- ([yshift=0.25cm]fu.west);
+\draw[->] (pr.east) -- (fu.west);
+\draw[->] (fr.east) -- ++(0.5,0) |- ([yshift=-0.25cm]fu.west);
+\draw[->] (fu.east) -- ++(0.5,0) |- (hd.west);
+\draw[->] (hd.south) -- (ca.north);
+\end{tikzpicture}}
+\caption{Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Homomorphic Frequency Branch}
+\subsection{Motivation}
+If a face is photographed in dim light, the pixel values are roughly the bright-light values multiplied by a gain. A DCT of the raw image scales with that gain, so the features move even though the spoof cue has not changed. Taking the logarithm first turns the multiplication into an addition.
+
+\subsection{Construction}
+Let $Y$ be luminance, $a>0$ a global gain, and $y=\log(Y+\epsilon)$. When $\epsilon\ll aY$, $\log(aY)=\log a+\log Y$. For block $(m,n)$ and frequency $(u,v)$,
+\begin{equation}
+C_{u,v}(m,n)=\alpha_u\alpha_v\sum_{i,j=0}^{7}y(8m{+}i,8n{+}j)\cos\tfrac{(2i{+}1)u\pi}{16}\cos\tfrac{(2j{+}1)v\pi}{16}.
+\end{equation}
+Each AC basis function sums to zero over the block, so adding the constant $\log a$ changes only $C_{0,0}$. We drop the DC channel, scale the 63 AC channels by a learned per-coefficient gain, and pass them through a $1{\times}1$ conv (to 32 channels), a depthwise $3{\times}3$ conv and a $1{\times}1$ conv (to 64 channels). The DCT is a fixed strided convolution, so it costs little.
+
+\subsection{Unit-test validation}
+Table~\ref{tab:inv} shows what the test on random images found. The claim holds for a global gain and for small $\epsilon$, and it weakens for very dark pixels. It does not hold for gamma changes, so we do not claim robustness to those.
+\begin{table}[t]
+\caption{Change in the 63 AC channels under a brightness change (max change, as share of feature SD unless noted).}
+\label{tab:inv}
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Condition & Gain 0.5 & Gain 0.25\\
+\midrule
+$\epsilon=10^{-8}$ (absolute) & $3.0{\times}10^{-6}$ & --\\
+$\epsilon=10^{-3}$, pixels $\ge0.2$ & 1.5\% & 4.5\%\\
+$\epsilon=10^{-3}$, pixels $\ge0.05$ & 2.6\% & 7.7\%\\
+Gamma 0.6 (not a gain) & \multicolumn{2}{c}{190\%}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Spatial Branch, Probe and Fusion}
+\subsection{Spatial branch}
+Two stride-2 CDC layers (3$\to$16$\to$24 channels) are followed by inverted-residual blocks (24$\to$32 at stride 2, 32$\to$48 twice, 48$\to$64). The output is $64{\times}H/8{\times}W/8$. A second version replaces this with an ImageNet-pretrained ResNet-18 cut after layer2 (128 channels, stride 8) plus one inverted-residual block to 64 channels.
+
+\subsection{Illumination probe}
+The probe reads the test image only. A $15{\times}15$ average pool of luminance, $L$, goes through one convolution and global pooling. Four numbers are added: mean luminance, the share of near-white pixels, the share of near-black pixels and the mean gradient. A small MLP turns these into 64 gates $g\in(0,1)$. This replaces the skin-tone proxy of RE-Guard, which needed the clean image.
+
+\subsection{Gated fusion}
+With spatial map $F_s$ and frequency map $F_f$,
+\begin{equation}
+F=\mathrm{PW}\big([\,g\odot F_s\,;\,(1-g)\odot F_f\,]\big),
+\end{equation}
+where PW is a $1{\times}1$ conv to 96 channels with batch norm and ReLU.
+
+\section{Training and Calibration}
+The reported models are trained with binary cross-entropy on the logit only. We also tried a photometric-consistency term, which pushes the logits of an image and of a brightness-shifted copy together. It made things worse (Section~\ref{sec:res}), so we left it out. Calibration is a separate step: one temperature $T_b$ for each illumination bin chosen from the probe statistics, and abstention when the conformal set is not a single label. We have not evaluated this step on real data, and we do not claim the coverage guarantee, because it needs the calibration and test data to be exchangeable, which our earlier simulated runs showed fails under attack-type shift.
+
+\section{Experimental Setup}
+\emph{Data.} Real attacks come from a CelebA-Spoof mirror \cite{celebamirror}, which has live/spoof labels only. The shards look shuffled, so the same person may appear in train and test. We use 3000 training images, with validation and test sets drawn the same way as in the RE-Guard study.
+
+\emph{Training.} One-cycle schedule on two CPU cores. From scratch: 15 epochs at learning rate $2{\times}10^{-3}$. With pretrained weights from timm \cite{timm}: 8 epochs at $10^{-3}$. A shorter test at $64{\times}64$ uses 6 epochs and three seeds. All models in a table share the same data and schedule.
+
+\emph{Measurements.} ACER at a validation-fixed threshold, AUC, and 95\% bootstrap intervals over test images. FLOPs are twice the multiply-accumulates, counted at the stated input size.
+
+\section{Results}\label{sec:res}
+\subsection{Short schedule, three seeds}
+Table~\ref{tab:short} gives the $64{\times}64$ runs. KiYa-LumiSpec ties ResNet-18. Dropping the frequency branch made ACER worse in all three seeds (by 0.014, 0.020 and 0.014). Dropping the gate made it slightly worse in all three seeds (0.002 to 0.008), which is inside the noise. The consistency loss raised ACER to 0.267 in the one seed we tried.
+\begin{table}[t]
+\caption{ACER at $64{\times}64$, 6 epochs, three seeds (lower is better).}
+\label{tab:short}
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Model & ACER & Params\\
+\midrule
+ResNet-18 (scratch) & 0.164 & 11.2M\\
+KiYa-LumiSpec & $0.162\pm0.012$ & 72k\\
+\ \ no frequency branch & 0.178 & 72k\\
+\ \ no gate (fixed 0.5) & 0.167 & 72k\\
+RE-Guard (ours, earlier) & 0.199 & 261k\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Longer training and larger input, one seed}
+Table~\ref{tab:long} and Fig.~\ref{fig:acer} give the $112{\times}112$ runs. The 72k-parameter model trained from scratch beats ResNet-18 from scratch by a wide margin, but ResNet-18 had overfitted our small training set (final loss 0.034). The fair baseline is the pretrained ResNet-18 at 0.039, and the 72k model does not beat it. The best number comes from the pretrained ResNet-18 trunk with our two branches, 0.029, with about 14 times fewer parameters and 1.8 times fewer FLOPs than ResNet-18. The intervals touch (0.032 to 0.035), so this needs more seeds before we believe it. The frequency branch adds only 0.004 here, inside the noise, and the MobileNetV3-Small stem did worse than no pretraining at all.
+\begin{table}[t]
+\caption{ACER at $112{\times}112$ with 95\% bootstrap intervals; one seed.}
+\label{tab:long}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}\scriptsize
+\begin{tabular}{llcccc}
+\toprule
+Model & Init & ACER [95\% CI] & AUC & Params & MFLOPs\\
+\midrule
+ResNet-18 & scratch & 0.115 [0.105, 0.125] & 0.953 & 11.2M & 485\\
+KiYa-LumiSpec & scratch & 0.051 [0.044, 0.059] & 0.988 & 72k & 18.8\\
+ResNet-18 & ImageNet & 0.039 [0.032, 0.044] & 0.993 & 11.2M & 485\\
+KiYa-LumiSpec, R18 trunk & ImageNet & \textbf{0.029} [0.024, 0.035] & \textbf{0.996} & 782k & 267\\
+\ \ no frequency branch & ImageNet & 0.034 [0.029, 0.039] & 0.996 & 782k & 266\\
+\ \ MobileNetV3-S stem & ImageNet & 0.084 [0.075, 0.095] & 0.976 & 971k & 24.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig_acer.pdf}
+\caption{ACER with 95\% bootstrap intervals at $112{\times}112$ (Table~\ref{tab:long}). Blue bars are KiYa-LumiSpec variants.}
+\label{fig:acer}
+\end{figure}
+
+\subsection{Dim light}
+In the $64{\times}64$ runs the error on the darkest third of test images was about 0.23 for KiYa-LumiSpec and 0.22 for ResNet-18. So the illumination idea has not yet shown a dim-light benefit in our data.
+
+\section{Discussion}
+What we can say is that a small network with a log-domain DCT branch can match ResNet-18 on this real-attack set at a fraction of the cost, and that the DCT branch helps in the short runs. What we cannot say is that it helps under dim light or across datasets. The two ideas that motivated the design, log-domain frequency features for low light and per-bin calibration for reliability, are still hypotheses. The failures matter as much as the wins: the consistency loss and the group loss both hurt, and a pretrained stem is not always better.
+
+\section{Limitations and Future Work}
+\emph{One real-attack source.} The CelebA-Spoof mirror has no attack-type or skin-tone labels, so we report no fairness numbers.
+\emph{Possible overlap.} Subjects may appear in both train and test, which flatters every model.
+\emph{One seed for the large runs.} The 0.029 against 0.039 difference needs at least five seeds and a paired test.
+\emph{Pretrained weights.} The best model uses ImageNet weights, so it is not a like-for-like comparison with scratch models.
+\emph{No cross-dataset or real low-light test.} Next we plan OULU-NPU, CASIA-FASD, Replay-Attack and MSU-MFSD in leave-one-out form, CeFA for ethnicity-labelled attacks, and a small real webcam set in dim, normal and bright light, with the thresholds fixed before any run.
+
+\section{Conclusion}
+KiYa-LumiSpec is a small face PAD network whose frequency branch is brightness-gain invariant by construction. On one real-attack set it matches ResNet-18 trained the same way with far fewer parameters and FLOPs, and with a pretrained trunk it gets the lowest error we measured, though not yet with confidence. We have not shown robustness to real low light, to other datasets or across skin tones, and we would not claim it until those tests are done. Code, tests and results are at github.com/yashi-7777/RE-Guard.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
