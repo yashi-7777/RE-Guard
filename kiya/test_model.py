@@ -1,9 +1,9 @@
 import time
 import torch
-from model import LumiSpec, HomomorphicDCT
+from model import KiYa, HomomorphicDCT
 
 torch.manual_seed(0)
-m = LumiSpec().eval()
+m = KiYa().eval()
 n = sum(p.numel() for p in m.parameters())
 x = torch.rand(4, 3, 112, 112) * 0.8 + 0.2
 z, M, g, s = m(x)

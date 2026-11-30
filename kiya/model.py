@@ -1,4 +1,4 @@
-"""LumiSpec-PAD scratch implementation (not pushed). Input: B x 3 x 112 x 112 in [0, 1]."""
+"""KiYa-PAD scratch implementation (not pushed). Input: B x 3 x 112 x 112 in [0, 1]."""
 import math
 import torch
 import torch.nn as nn
@@ -95,7 +95,7 @@ class Probe(nn.Module):
         return torch.sigmoid(self.mlp(torch.cat([s, h], 1))), s
 
 
-class LumiSpec(nn.Module):
+class KiYa(nn.Module):
     def __init__(self, use_freq=True, use_gate=True):
         super().__init__()
         self.use_freq, self.use_gate = use_freq, use_gate
@@ -134,8 +134,8 @@ class PretrainedSpatial(nn.Module):
         return self.proj(self.trunk((x - self.mean) / self.std)[0])
 
 
-class LumiSpecPT(LumiSpec):
-    """LumiSpec with a pretrained spatial trunk; frequency map is pooled to the trunk's resolution."""
+class KiYaPT(KiYa):
+    """KiYa with a pretrained spatial trunk; frequency map is pooled to the trunk's resolution."""
     def __init__(self, pretrained=True, **kw):
         super().__init__(**kw)
         self.spatial = PretrainedSpatial(pretrained)
@@ -165,7 +165,7 @@ class PretrainedStem(nn.Module):
         return self.tail(self.f((x - self.mu) / self.sd)[0])
 
 
-class LumiSpecPre(LumiSpec):
+class KiYaPre(KiYa):
     def __init__(self, **kw):
         super().__init__(**kw)
         self.spatial = PretrainedStem()
@@ -185,7 +185,7 @@ class R18Stem(nn.Module):
         return self.tail(self.f((x - self.mu) / self.sd)[0])
 
 
-class LumiSpecR18(LumiSpec):
+class KiYaR18(KiYa):
     def __init__(self, **kw):
         super().__init__(**kw)
         self.spatial = R18Stem()

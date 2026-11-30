@@ -12,7 +12,7 @@ from reguard import sim
 from reguard.model import REGuard
 from reguard.losses import GroupWeights, TiltedGroupWeights, illum_consistency, total_loss
 import run_smoke as S
-from lumispec.model import LumiSpec, LumiSpecPT, LumiSpecPre, LumiSpecR18
+from kiya.model import KiYa, KiYaPT, KiYaPre, KiYaR18
 import timm
 
 
@@ -29,7 +29,7 @@ class PreResNet(nn.Module):
 
 class LSWrap(nn.Module):
     def __init__(self, pt=False, **kw):
-        super().__init__(); self.m = LumiSpecPT(**kw) if pt else LumiSpec(**kw)
+        super().__init__(); self.m = KiYaPT(**kw) if pt else KiYa(**kw)
     def forward(self, x):
         return self.m(x.contiguous())[0][:, None]
 
@@ -82,8 +82,8 @@ def build(path, n_each, rng, edges=None, train=False):
 def train_one(name, tr, cid_b, cid_d, epochs, bs, lr, seed, log):
     base, mode = MODELS[name]
     torch.manual_seed(seed); torch.set_num_threads(2)
-    if base == 'lumir18': model = LSWrap(); model.m = LumiSpecR18(use_freq=name != 'lumi_r18_nofreq')
-    elif base == 'lumipre': model = LSWrap(); model.m = LumiSpecPre()
+    if base == 'lumir18': model = LSWrap(); model.m = KiYaR18(use_freq=name != 'lumi_r18_nofreq')
+    elif base == 'lumipre': model = LSWrap(); model.m = KiYaPre()
     elif base == 'resnet18pre': model = PreResNet()
     elif base == 'resnet18_pt': model = timm.create_model('resnet18.a1_in1k', pretrained=True, num_classes=1)
     elif base == 'mobilenetv3_pt': model = timm.create_model('mobilenetv3_small_100.lamb_in1k', pretrained=True, num_classes=1)
