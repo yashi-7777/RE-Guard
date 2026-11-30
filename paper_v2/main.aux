@@ -7,39 +7,61 @@
 \citation{light2023}
 \citation{caso2026}
 \citation{fang2022fair,race2022}
-\citation{pixel2021}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {II}Related Work and Gap Analysis}{1}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {III}Preliminaries}{1}{}\protected@file@percent }
+\citation{pixel2021}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Related work and the gap we see in each.}}{2}{}\protected@file@percent }
 \newlabel{tab:gap}{{I}{2}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Preliminaries}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {IV}System Overview}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Homomorphic Frequency Branch}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Motivation}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Construction}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Unit-test validation}{2}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Change in the 63 AC channels under a brightness change (max change, as share of feature SD unless noted).}}{2}{}\protected@file@percent }
 \newlabel{tab:inv}{{II}{2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Construction}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Unit-test validation}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Spatial Branch, Probe and Fusion}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Spatial branch}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Illumination probe}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Gated fusion}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Training and Calibration}{2}{}\protected@file@percent }
 \citation{celebamirror}
 \citation{timm}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}}{3}{}\protected@file@percent }
 \newlabel{fig:arch}{{1}{3}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces ACER at $64{\times }64$, 6 epochs, three seeds (lower is better).}}{3}{}\protected@file@percent }
-\newlabel{tab:short}{{III}{3}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Layer sizes of the scratch KiYa-LumiSpec (input $112{\times }112$).}}{3}{}\protected@file@percent }
+\newlabel{tab:cfg}{{III}{3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Illumination probe}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Gated fusion}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Forward pass in one place}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Training and Calibration}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Experimental Setup}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {IX}Results}{3}{}\protected@file@percent }
 \newlabel{sec:res}{{IX}{3}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-A}}Short schedule, three seeds}{3}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces ACER at $112{\times }112$ with 95\% bootstrap intervals; one seed.}}{3}{}\protected@file@percent }
-\newlabel{tab:long}{{IV}{3}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces ACER with 95\% bootstrap intervals at $112{\times }112$ (Table~\ref {tab:long}). Blue bars are KiYa-LumiSpec variants.}}{3}{}\protected@file@percent }
-\newlabel{fig:acer}{{2}{3}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-B}}Longer training and larger input, one seed}{3}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces ACER at $64{\times }64$, 6 epochs, three seeds (lower is better).}}{4}{}\protected@file@percent }
+\newlabel{tab:short}{{IV}{4}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces ACER at $112{\times }112$ with 95\% bootstrap intervals; one seed.}}{4}{}\protected@file@percent }
+\newlabel{tab:long}{{V}{4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-B}}Longer training and larger input, one seed}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-C}}Reliability, cost and speed}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-D}}Error types and abstention}{4}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces ACER with 95\% bootstrap intervals at $112{\times }112$ (Table~\ref {tab:long}). Blue bars are KiYa-LumiSpec variants.}}{4}{}\protected@file@percent }
+\newlabel{fig:acer}{{2}{4}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Reliability and cost at $112{\times }112$. ECE: expected calibration error. Worst: highest ACER over 12 groups. ms: CPU latency per image.}}{4}{}\protected@file@percent }
+\newlabel{tab:rel}{{VI}{4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-E}}Dim light}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Error types at $112{\times }112$. APCER: attacks accepted; BPCER: real faces rejected; Err@90: error on the 90\% most confident images.}}{5}{}\protected@file@percent }
+\newlabel{tab:err}{{VII}{5}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces ACER by measured brightness third at $112{\times }112$ (one seed).}}{5}{}\protected@file@percent }
+\newlabel{tab:exp}{{VIII}{5}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-F}}Seed-by-seed view of the ablation}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-G}}What did not work}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {X}Discussion}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {X-A}}Every variant we ran}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Error against compute at $112{\times }112$ (squares: ResNet-18; circles: our variants). Lower and further left is better.}}{5}{}\protected@file@percent }
+\newlabel{fig:cost}{{3}{5}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces ACER at $64{\times }64$ for each seed.}}{5}{}\protected@file@percent }
+\newlabel{tab:seed}{{IX}{5}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Threats to Validity}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {XII}Notes for Deployment}{5}{}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{flip2023}{1}
@@ -52,9 +74,10 @@
 \bibcite{race2022}{8}
 \bibcite{celebamirror}{9}
 \bibcite{timm}{10}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-C}}Dim light}{4}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {X}Discussion}{4}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {XI}Limitations and Future Work}{4}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {XII}Conclusion}{4}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{References}{4}{}\protected@file@percent }
-\gdef \@abspage@last{4}
+\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces All trained variants. ACER at $112{\times }112$ except where noted ($^{\dagger }$: $64{\times }64$, mean of three seeds).}}{6}{}\protected@file@percent }
+\newlabel{tab:all}{{X}{6}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XIII}Reproducibility and Responsible Use}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {XIV}Limitations and Future Work}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {XV}Conclusion}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{6}{}\protected@file@percent }
+\gdef \@abspage@last{6}
