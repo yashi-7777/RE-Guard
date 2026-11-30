@@ -1,0 +1,33 @@
+real protocol seed=0 train/val/test=3000/800/3000 epochs=15 mean-gray edges=[0.48  0.563] ITA edges=[0.109 0.36  0.541]
+  [lumispec_bce] epoch 1/15 loss 0.6756
+  [lumispec_bce] epoch 2/15 loss 0.5875
+  [lumispec_bce] epoch 3/15 loss 0.5058
+  [lumispec_bce] epoch 4/15 loss 0.4331
+  [lumispec_bce] epoch 5/15 loss 0.3844
+  [lumispec_bce] epoch 6/15 loss 0.3287
+  [lumispec_bce] epoch 7/15 loss 0.3302
+  [lumispec_bce] epoch 8/15 loss 0.2744
+  [lumispec_bce] epoch 9/15 loss 0.2548
+  [lumispec_bce] epoch 10/15 loss 0.2179
+  [lumispec_bce] epoch 11/15 loss 0.1806
+  [lumispec_bce] epoch 12/15 loss 0.1563
+  [lumispec_bce] epoch 13/15 loss 0.1370
+  [lumispec_bce] epoch 14/15 loss 0.1209
+  [lumispec_bce] epoch 15/15 loss 0.1071
+lumispec_bce: ACER 0.0513 AUC 0.9875 worstCell 0.0938 ECE 0.0157 byExposure [0.069 0.033 0.065] (395s)
+  [resnet18] epoch 1/15 loss 0.5876
+  [resnet18] epoch 2/15 loss 0.5016
+  [resnet18] epoch 3/15 loss 0.5329
+  [resnet18] epoch 4/15 loss 0.4835
+  [resnet18] epoch 5/15 loss 0.4683
+  [resnet18] epoch 6/15 loss 0.4148
+  [resnet18] epoch 7/15 loss 0.3727
+  [resnet18] epoch 8/15 loss 0.3236
+  [resnet18] epoch 9/15 loss 0.2960
+  [resnet18] epoch 10/15 loss 0.2533
+  [resnet18] epoch 11/15 loss 0.1750
+  [resnet18] epoch 12/15 loss 0.1181
+  [resnet18] epoch 13/15 loss 0.0627
+  [resnet18] epoch 14/15 loss 0.0416
+  [resnet18] epoch 15/15 loss 0.0340
+resnet18: ACER 0.1150 AUC 0.9531 worstCell 0.2850 ECE 0.0199 byExposure [0.161 0.106 0.107] (1338s)

@@ -12,21 +12,39 @@ from reguard import sim
 from reguard.model import REGuard
 from reguard.losses import GroupWeights, TiltedGroupWeights, illum_consistency, total_loss
 import run_smoke as S
-from lumispec.model import LumiSpec
+from lumispec.model import LumiSpec, LumiSpecPT, LumiSpecPre, LumiSpecR18
+import timm
+
+
+class PreResNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.m = timm.create_model('resnet18.a1_in1k', pretrained=True, num_classes=1)
+        self.register_buffer('mu', torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer('sd', torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def forward(self, x):
+        return self.m(((x - self.mu) / self.sd).contiguous())
 
 
 class LSWrap(nn.Module):
-    def __init__(self, **kw):
-        super().__init__(); self.m = LumiSpec(**kw)
+    def __init__(self, pt=False, **kw):
+        super().__init__(); self.m = LumiSpecPT(**kw) if pt else LumiSpec(**kw)
     def forward(self, x):
         return self.m(x.contiguous())[0][:, None]
 
 MODELS = {'rg_erm': ('reguard', None), 'rg_old': ('reguard', 'old'), 'rg_tilt': ('reguard', 'tilt'), 'resnet18': ('resnet18', None),
           'mobilenetv3': ('mobilenetv3', None), 'lumispec': ('lumispec', 'cons'), 'lumispec_bce': ('lumispec', None),
-          'lumi_nofreq': ('lumispec', None), 'lumi_nogate': ('lumispec', None)}
+          'lumi_pre': ('lumipre', None), 'resnet18_pre': ('resnet18pre', None), 'lumi_nofreq': ('lumispec', None), 'lumispec_pt': ('lumispec', None),
+          'resnet18_pt': ('resnet18_pt', None), 'mobilenetv3_pt': ('mobilenetv3_pt', None), 'lumi_nogate': ('lumispec', None),
+          'lumi_r18': ('lumir18', None), 'lumi_r18_nofreq': ('lumir18', None)}
 
 
-def load_shard(path, n_each, rng, size=64):
+SIZE = 64
+
+
+def load_shard(path, n_each, rng, size=None):
+    size = size or SIZE
     t = pq.read_table(path, columns=['cropped_image', 'labels']).to_pandas()
     xs, ys = [], []
     ok = np.array([v is not None and v.get('bytes') is not None for v in t.cropped_image])
@@ -64,7 +82,13 @@ def build(path, n_each, rng, edges=None, train=False):
 def train_one(name, tr, cid_b, cid_d, epochs, bs, lr, seed, log):
     base, mode = MODELS[name]
     torch.manual_seed(seed); torch.set_num_threads(2)
-    model = (LSWrap(use_freq=name != 'lumi_nofreq', use_gate=name != 'lumi_nogate') if base == 'lumispec' else S.build_model(base))
+    if base == 'lumir18': model = LSWrap(); model.m = LumiSpecR18(use_freq=name != 'lumi_r18_nofreq')
+    elif base == 'lumipre': model = LSWrap(); model.m = LumiSpecPre()
+    elif base == 'resnet18pre': model = PreResNet()
+    elif base == 'resnet18_pt': model = timm.create_model('resnet18.a1_in1k', pretrained=True, num_classes=1)
+    elif base == 'mobilenetv3_pt': model = timm.create_model('mobilenetv3_small_100.lamb_in1k', pretrained=True, num_classes=1)
+    elif name == 'lumispec_pt': model = LSWrap(pt=True)
+    else: model = (LSWrap(use_freq=name != 'lumi_nofreq', use_gate=name != 'lumi_nogate') if base == 'lumispec' else S.build_model(base))
     is_rg = isinstance(model, REGuard)
     xb, xd = S.to_t(tr['xb']), S.to_t(tr['xd'])
     y = torch.from_numpy(tr['y']).float()
@@ -104,8 +128,19 @@ def main():
     ap.add_argument('--n_test', type=int, default=1500)           # per class
     ap.add_argument('--epochs', type=int, default=6); ap.add_argument('--bs', type=int, default=64)
     ap.add_argument('--lr', type=float, default=2e-3); ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--size', type=int, default=64)
     ap.add_argument('--models', nargs='+', default=list(MODELS)); ap.add_argument('--out', default='results_real')
     a = ap.parse_args()
+    globals()['SIZE'] = a.size
+    def cost(m):
+        m.eval(); x = torch.rand(1, 3, a.size, a.size)
+        from torch.utils.flop_counter import FlopCounterMode
+        with FlopCounterMode(display=False) as fc: S.forward(m, x, torch.zeros(1))
+        t0 = time.time()
+        with torch.no_grad():
+            for _ in range(30): S.forward(m, x, torch.zeros(1))
+        return dict(params=sum(p.numel() for p in m.parameters()), mflops=fc.get_total_flops() / 2e6, ms_per_img=(time.time() - t0) / 30 * 1000)
+    S.cost = cost
     os.makedirs(a.out, exist_ok=True)
     logf = open(os.path.join(a.out, 'log.txt'), 'a')
     def log(s): print(s, flush=True); logf.write(s + '\n'); logf.flush()

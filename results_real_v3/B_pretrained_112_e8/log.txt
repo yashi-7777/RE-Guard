@@ -1,0 +1,19 @@
+real protocol seed=0 train/val/test=3000/800/3000 epochs=8 mean-gray edges=[0.48  0.563] ITA edges=[0.109 0.36  0.541]
+  [lumi_pre] epoch 1/8 loss 0.6479
+  [lumi_pre] epoch 2/8 loss 0.5089
+  [lumi_pre] epoch 3/8 loss 0.4362
+  [lumi_pre] epoch 4/8 loss 0.3709
+  [lumi_pre] epoch 5/8 loss 0.3265
+  [lumi_pre] epoch 6/8 loss 0.2787
+  [lumi_pre] epoch 7/8 loss 0.2366
+  [lumi_pre] epoch 8/8 loss 0.2177
+lumi_pre: ACER 0.0840 AUC 0.9755 worstCell 0.1388 ECE 0.0095 byExposure [0.107 0.073 0.098] (202s)
+  [resnet18_pre] epoch 1/8 loss 0.6672
+  [resnet18_pre] epoch 2/8 loss 0.4232
+  [resnet18_pre] epoch 3/8 loss 0.2700
+  [resnet18_pre] epoch 4/8 loss 0.1697
+  [resnet18_pre] epoch 5/8 loss 0.0990
+  [resnet18_pre] epoch 6/8 loss 0.0443
+  [resnet18_pre] epoch 7/8 loss 0.0297
+  [resnet18_pre] epoch 8/8 loss 0.0238
+resnet18_pre: ACER 0.0390 AUC 0.9932 worstCell 0.0748 ECE 0.0108 byExposure [0.05  0.044 0.032] (775s)

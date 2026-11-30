@@ -117,3 +117,75 @@ class LumiSpec(nn.Module):
         g4 = g[:, :, None, None]
         f = self.fuse(torch.cat([g4 * fs, (1 - g4) * ff], 1))
         return self.fc(f.mean((2, 3))).squeeze(1), self.mask(f), g, s
+
+
+class PretrainedSpatial(nn.Module):
+    """ImageNet-pretrained MobileNetV3-Small trunk (stride 16, 48 ch) -> 1x1 to 64 ch."""
+    def __init__(self, pretrained=True):
+        super().__init__()
+        import timm
+        self.trunk = timm.create_model('mobilenetv3_small_100.lamb_in1k', pretrained=pretrained,
+                                       features_only=True, out_indices=(3,))
+        self.proj = nn.Sequential(nn.Conv2d(48, 64, 1, bias=False), nn.BatchNorm2d(64), nn.ReLU(inplace=True))
+        self.register_buffer('mean', torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer('std', torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+
+    def forward(self, x):
+        return self.proj(self.trunk((x - self.mean) / self.std)[0])
+
+
+class LumiSpecPT(LumiSpec):
+    """LumiSpec with a pretrained spatial trunk; frequency map is pooled to the trunk's resolution."""
+    def __init__(self, pretrained=True, **kw):
+        super().__init__(**kw)
+        self.spatial = PretrainedSpatial(pretrained)
+
+    def forward(self, x):
+        fs = self.spatial(x)
+        ff = F.adaptive_avg_pool2d(self.freq(x), fs.shape[-2:]) if self.use_freq else torch.zeros_like(fs)
+        g, s = self.probe(x)
+        if not self.use_gate:
+            g = torch.full_like(g, 0.5)
+        g4 = g[:, :, None, None]
+        f = self.fuse(torch.cat([g4 * fs, (1 - g4) * ff], 1))
+        return self.fc(f.mean((2, 3))).squeeze(1), self.mask(f), g, s
+
+
+class PretrainedStem(nn.Module):
+    """ImageNet-pretrained MobileNetV3-Small up to stride 8 (24 ch), then two new inverted-residual blocks."""
+    def __init__(self):
+        super().__init__()
+        import timm
+        self.f = timm.create_model('mobilenetv3_small_100.lamb_in1k', pretrained=True, features_only=True, out_indices=(2,))
+        self.register_buffer('mu', torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer('sd', torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+        self.tail = nn.Sequential(IRB(24, 48), IRB(48, 64))
+
+    def forward(self, x):
+        return self.tail(self.f((x - self.mu) / self.sd)[0])
+
+
+class LumiSpecPre(LumiSpec):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.spatial = PretrainedStem()
+
+
+class R18Stem(nn.Module):
+    """ImageNet-pretrained ResNet-18 up to layer2 (stride 8, 128 ch), then one new inverted-residual block to 64 ch."""
+    def __init__(self):
+        super().__init__()
+        import timm
+        self.f = timm.create_model('resnet18.a1_in1k', pretrained=True, features_only=True, out_indices=(2,))
+        self.register_buffer('mu', torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
+        self.register_buffer('sd', torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1))
+        self.tail = IRB(128, 64)
+
+    def forward(self, x):
+        return self.tail(self.f((x - self.mu) / self.sd)[0])
+
+
+class LumiSpecR18(LumiSpec):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.spatial = R18Stem()

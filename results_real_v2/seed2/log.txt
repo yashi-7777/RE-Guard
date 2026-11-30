@@ -21,3 +21,9 @@ lumi_nofreq: ACER 0.1637 AUC 0.9117 worstCell 0.3601 ECE 0.0240 byExposure [0.23
   [lumi_nogate] epoch 6/6 loss 0.3534
 lumi_nogate: ACER 0.1577 AUC 0.9201 worstCell 0.2605 ECE 0.0116 byExposure [0.221 0.133 0.162] (41s)
   [mobilenetv3] epoch 1/6 loss 0.6773
+  [mobilenetv3] epoch 2/6 loss 0.5914
+  [mobilenetv3] epoch 3/6 loss 0.5314
+  [mobilenetv3] epoch 4/6 loss 0.4835
+  [mobilenetv3] epoch 5/6 loss 0.4044
+  [mobilenetv3] epoch 6/6 loss 0.3512
+mobilenetv3: ACER 0.3623 AUC 0.6922 worstCell 0.5140 ECE 0.0041 byExposure [0.493 0.376 0.47 ] (38s)
