@@ -17,7 +17,7 @@
 \thanks{\IEEEauthorrefmark{1}These authors contributed equally to this work.}}
 \maketitle
 \begin{abstract}
-A face detector that is fooled by a printed photo or a replayed screen is a real security hole, and the problem gets worse when the room is dim or the camera exposure changes. Small models that can run on a phone are rarely tested for this. We built KiYa-LumiSpec, a single-frame RGB detector with two branches: a spatial branch with central-difference convolutions, and a frequency branch that takes block DCT coefficients of log-luminance, so a global change in brightness leaves every AC coefficient unchanged. A small probe that looks only at the test image decides how much each branch counts. \emph{Why we think it is better.} (1) It is far cheaper for the accuracy: from scratch, a 72k-parameter version gets an ACER of 0.051 against 0.115 for ResNet-18 trained the same way, with about 26 times fewer FLOPs, 3 times lower latency and a lower worst-group error (0.094 against 0.285). (2) Keeping ImageNet weights in the first stages of ResNet-18 and adding our two branches gives the lowest ACER we measured, 0.029 against 0.039 for ResNet-18 alone, with 14 times fewer parameters. (3) The frequency branch lowered the error in all three seeds of a controlled ablation. These results come from real attacks in a CelebA-Spoof mirror, with one seed for the large runs, and the confidence intervals against pretrained ResNet-18 touch. The split is not subject-disjoint, and we have no cross-dataset, fairness or real low-light results yet, so we claim an efficiency and accuracy gain on this data, not a proven lighting benefit.
+Small face presentation attack detectors are meant to run on phones and kiosks, where light changes a lot, yet they are rarely tested under controlled light changes or on data from a different source. We built KiYa-LumiSpec, a single-frame RGB detector with a spatial branch of central-difference convolutions, a frequency branch on block DCT coefficients of log-luminance (a global brightness change leaves every AC coefficient unchanged), and a probe-driven gate. An earlier version of this paper reported wins on a split that, we found, leaks identities. Here we rebuild the evaluation with subject-disjoint splits, five seeds for the main ablation, cross-dataset tests (CelebA-Spoof, CASIA-FASD, NUAA), a controlled light sweep and a PAD-specific baseline. \emph{What holds up.} At 72k parameters and 19 MFLOPs, KiYa-LumiSpec beats a scratch-trained ResNet-18 in-domain (ACER 0.086 against 0.172, three seeds, paired $p{=}0.015$) with 26 times fewer FLOPs and ties it across datasets. Removing the frequency branch made the error under dim light on unseen datasets higher in all five seeds (0.017 on average, $p{=}0.036$, uncorrected). \emph{What does not.} Cross-dataset error is near chance for every scratch model, an ImageNet ResNet-18 is clearly better across datasets (0.256 against 0.293 for our best variant), the gate gave no measurable gain, and no model is robust to a sharp drop in light. So the case for KiYa-LumiSpec is efficiency, not accuracy or light invariance.
 \end{abstract}
 \begin{IEEEkeywords}
 Face presentation attack detection, illumination robustness, frequency-domain features, DCT, lightweight networks, central-difference convolution, ablation study.
@@ -30,19 +30,18 @@ Our earlier model, RE-Guard, tried to deal with this and did not do well. It was
 \begin{enumerate}
 \item \emph{Exposure-dependent frequency cues.} A spectrum of the raw image changes with brightness, so a small network has to learn the same cue again at every exposure.
 \item \emph{Cues that need a reference.} Some illumination or skin-tone features are computed from a clean image that is not available at test time.
-\item \emph{Claims beyond the evidence.} Simulated attacks, loss terms that help on paper and coverage guarantees that assume matching data have all been reported as if they carried over to real conditions.
+\item \emph{Claims beyond the evidence.} Simulated attacks, loss terms that help on paper and results on a split that shares people between train and test have all been reported as if they carried over to real conditions. Our own first version of this paper did the last of these.
 \end{enumerate}
-This paper takes the first two on directly and is careful about the third. Our contributions are:
+This version treats the third problem as the main one. We rebuilt the evaluation so that a result has to survive identity-disjoint splits, several seeds and data from other sources. Our contributions are:
 \begin{itemize}
-\item[(i)] a frequency branch on log-luminance, where a global gain changes only the DC term of each block;
-\item[(ii)] an illumination probe that uses only the observed image, and a gate that mixes the spatial and frequency features;
-\item[(iii)] a comparison with ResNet-18 on real attacks, from scratch and with pretrained trunks, with ablations;
-\item[(iv)] a plain account of what failed, namely the consistency loss, the group loss and the MobileNetV3 stem; and
-\item[(v)] an open implementation with unit tests at github.com/yashi-7777/RE-Guard.
+\item[(i)] a frequency branch on log-luminance, where a global gain changes only the DC term of each block, and an illumination probe that uses only the observed image;
+\item[(ii)] an evaluation with subject-disjoint splits (we show that the official CASIA-FASD and NUAA splits we downloaded share people), five seeds for the main ablation, three-way cross-dataset testing and a controlled light sweep;
+\item[(iii)] paired statistics for the frequency branch and the gate, and a comparison with ResNet-18 and a reduced CDCN-style network; and
+\item[(iv)] an honest account of where it fails: cross-dataset error, light robustness and the gate. The open code is at github.com/yashi-7777/RE-Guard.
 \end{itemize}
 
 \section{Related Work and Gap Analysis}
-Surveys sort PAD into pixel-wise supervision, domain generalisation and domain adaptation \cite{yu2021survey,pixel2021}. Table~\ref{tab:gap} lists the closest recent work and the gap we see in each. We read these papers at abstract level, and we did not run a systematic prior-art search, so ``gap'' means gap in what we read.
+Surveys sort PAD into pixel-wise supervision, domain generalisation and domain adaptation \cite{yu2021survey,pixel2021}. Table~\ref{tab:gap} lists the closest recent work and the gap we see in each. We read these papers at abstract level, and we did not run a systematic prior-art search, so ``gap'' means gap in what we read. Frequency features, retinex-style illumination invariance and camera invariance are all established in PAD \cite{fang2022wacv,tscnn,camera2021}, and commercial PAD is known to degrade in low light \cite{howard2026}. We therefore do not claim novelty for any of these ideas. What we did not find in what we read is the specific combination of block-DCT AC features of log-luminance with an exposure-conditioned gate in a compact network, and even that is only a statement about our reading, not a verified novelty claim.
 \begin{table*}[t]
 \caption{Related work and the gap we see in each.}
 \label{tab:gap}
@@ -56,6 +55,10 @@ CFPL-FAS \cite{cfpl2024} & Prompt learning without domain labels & Same family; 
 Lightweight study \cite{light2023} & Compact networks on PAD benchmarks & Illumination change is not the subject & Partly; we test one illumination-aware design\\
 CASO-PAD \cite{caso2026} & Content-adaptive spatial operators, mobile-class & No illumination-invariant frequency cue stated in the abstract & Partly; same size class, different idea\\
 Fairness in PAD \cite{fang2022fair,race2022} & Demographic and threshold analysis & Not combined with a compact model or with low light & No; no skin-tone data in this study\\
+Frequency-aware PAD \cite{fang2022wacv} & Learnable DCT filters plus RGB stream; argued to be less affected by sensor and light changes & Frequency on the raw image, not log; no gate by exposure & Partly; ours differs by log-domain AC features and a probe gate\\
+Two-stream RGB + retinex \cite{tscnn} & Illumination-invariant retinex stream & Heavy preprocessing; not compact & Partly; a different route to light invariance\\
+Camera-invariant PAD \cite{camera2021} & High-frequency decomposition for sensor shifts & Aimed at camera shift, not exposure & No\\
+Bad-light liveness \cite{peixoto2011} & Illumination handling for classical features & Pre-deep-learning & No\\
 RE-Guard (ours) & Reflectance block, group loss, ITA input & Needed a clean image; group loss hurt; worse than ResNet-18 & Yes for the reference problem; the rest dropped\\
 \bottomrule
 \end{tabular}
@@ -160,209 +163,157 @@ Fusion and head & 1$\times$1 to 96, GAP, FC; 1$\times$1 mask & logit, mask\\
 \end{table}
 
 \section{Training and Calibration}
-The reported models are trained with binary cross-entropy on the logit only. We also tried a photometric-consistency term, which pushes the logits of an image and of a brightness-shifted copy together. It made things worse (Section~\ref{sec:res}), so we left it out. Calibration is a separate step: one temperature $T_b$ for each illumination bin chosen from the probe statistics, and abstention when the conformal set is not a single label. We have not evaluated this step on real data, and we do not claim the coverage guarantee, because it needs the calibration and test data to be exchangeable, which our earlier simulated runs showed fails under attack-type shift.
+The reported models are trained with binary cross-entropy on the logit only. We also tried a photometric-consistency term, which pushes the logits of an image and of a brightness-shifted copy together. In our earlier 64$\times$64 runs, which are superseded by the protocol below, it made things worse, so we left it out. Calibration is a separate step: one temperature $T_b$ for each illumination bin chosen from the probe statistics, and abstention when the conformal set is not a single label. We have not evaluated this step on real data, and we do not claim the coverage guarantee, because it needs the calibration and test data to be exchangeable, which our earlier simulated runs showed fails under attack-type shift.
 
 \section{Experimental Setup}
-\emph{Data.} Real attacks come from a CelebA-Spoof mirror \cite{celebamirror}, which has live/spoof labels only. The shards look shuffled, so the same person may appear in train and test. We use 3000 training images, with validation and test sets drawn the same way as in the RE-Guard study.
+\emph{Data and split fix.} We use three sources. The CelebA-Spoof mirror \cite{celebamirror} has live/spoof labels but no identity labels, so we cannot make it subject-disjoint; every in-domain CelebA number is marked as identity-unknown and treated as optimistic. For CASIA-FASD \cite{casiafasd} and NUAA \cite{nuaa} we checked the official splits we downloaded: the CASIA train and test folders both contain subjects 1--20, and all nine NUAA training subjects reappear in the official test list. We therefore pooled the images and split them by subject id: CASIA train 1--16, validation 17--20, test 21--30; NUAA train 1--9, validation 10--11, test 12--16. NUAA frames were cropped with a Haar face detector (98 failures dropped). CelebA uses 1000 images per class for training and test and 300 for validation, from different shards. All images are $112{\times}112$.
 
-\emph{Training.} One-cycle schedule on two CPU cores. From scratch: 15 epochs at learning rate $2{\times}10^{-3}$. With pretrained weights from timm \cite{timm}: 8 epochs at $10^{-3}$. A shorter test at $64{\times}64$ uses 6 epochs and three seeds. All models in a table share the same data and schedule.
+\emph{Protocol.} Each model is trained on one source and tested on all three. The decision threshold is the equal-error point on the source validation set, applied unchanged to every test set and every light condition, as a real device would have to. We report ACER, and AUC where the threshold matters less. ``Cross-dataset'' means the mean ACER on the two other sources.
 
-\emph{Measurements.} ACER at a validation-fixed threshold, AUC, and 95\% bootstrap intervals over test images. FLOPs are twice the multiply-accumulates, counted at the stated input size.
+\emph{Controlled light.} Test images are dimmed by gains 0.5, 0.25 and 0.12 in linear light with shot and read noise, or brightened by 2.5 with clipping, using 700 images per set. All models see the same dimming augmentation in training (gains 0.5 and 0.2).
 
-\emph{Groups.} For the worst-group number we cut the test images into four quartiles of a skin-reflectance proxy (ITA computed from the test frame) and three thirds of mean luminance. Quartile and tercile edges come from the training set only. The proxy is not a skin-tone label, and we do not use it for any fairness claim.
-
-\emph{Fairness of the comparison.} Every model in a table sees the same images in the same order, the same augmentation and the same optimiser. We did not tune the baseline harder or softer than our model. We did not search hyper-parameters per model, so a better-tuned ResNet-18 could close part of the gap, and we cannot rule that out.
+\emph{Models and training.} Scratch models train for 8 epochs and ImageNet models for 5, with one-cycle AdamW and binary cross-entropy. KiYa-LumiSpec, its two ablations and the three baselines share data, order and augmentation. The scratch tier has five seeds for KiYa-LumiSpec and its ablations and three for ResNet-18 and the CDCN-style baseline. The ImageNet tier has three seeds. Training from CASIA or NUAA used two seeds. The CDCN-style baseline is our reduced reimplementation (half width, binary head, no depth supervision) of the CDCN layout \cite{cdcn2020}, not the authors' code or numbers. We did not run FLIP, CFPL or CASO-PAD, which need large backbones or code we do not have.
 
 \section{Results}\label{sec:res}
-\subsection{Short schedule, three seeds}
-Table~\ref{tab:short} gives the $64{\times}64$ runs. KiYa-LumiSpec ties ResNet-18. Dropping the frequency branch made ACER worse in all three seeds (by 0.014, 0.020 and 0.014). Dropping the gate made it slightly worse in all three seeds (0.002 to 0.008), which is inside the noise. The consistency loss raised ACER to 0.267 in the one seed we tried.
-\begin{table}[t]
-\caption{ACER at $64{\times}64$, 6 epochs, three seeds (lower is better).}
-\label{tab:short}
+\subsection{Trained on CelebA-Spoof, tested on three sources}
+\begin{table*}[t]
+\caption{Trained on CelebA-Spoof (112$\times$112). ACER mean over seeds; $\pm$ is the standard deviation over seeds of the cross-dataset mean. CelebA is identity-unknown and optimistic. Cross = mean of CASIA and NUAA.}
+\label{tab:main}
 \centering\footnotesize
-\begin{tabular}{lcc}
+\begin{tabular}{llcccccccc}
 \toprule
-Model & ACER & Params\\
+Model & Init & Seeds & CelebA* & CASIA & NUAA & Cross ACER & Cross AUC & Params & MFLOPs\\
 \midrule
-ResNet-18 (scratch) & 0.164 & 11.2M\\
-KiYa-LumiSpec & $0.162\pm0.012$ & 72k\\
-\ \ no frequency branch & 0.178 & 72k\\
-\ \ no gate (fixed 0.5) & 0.167 & 72k\\
-RE-Guard (ours, earlier) & 0.199 & 261k\\
+KiYa-LumiSpec & scratch & 5 & 0.086 & 0.458 & 0.238 & $0.348\pm0.056$ & 0.724 & 72k & 18.8\\
+\ \ no frequency branch & scratch & 5 & 0.087 & 0.503 & 0.245 & $0.374\pm0.056$ & 0.711 & 72k & 17.2\\
+\ \ no gate (fixed 0.5) & scratch & 5 & 0.088 & 0.462 & 0.239 & $0.350\pm0.043$ & 0.719 & 72k & 18.8\\
+CDCN-style (reduced) & scratch & 3 & 0.070 & 0.460 & 0.372 & $0.416\pm0.083$ & 0.691 & 251k & 266\\
+ResNet-18 & scratch & 3 & 0.172 & 0.533 & 0.190 & $0.361\pm0.021$ & 0.711 & 11.2M & 485\\
+ResNet-18 & ImageNet & 3 & 0.057 & \textbf{0.240} & 0.273 & $\mathbf{0.256}\pm0.074$ & \textbf{0.863} & 11.2M & 485\\
+KiYa-LumiSpec, R18 trunk & ImageNet & 3 & \textbf{0.046} & 0.329 & 0.256 & $0.293\pm0.033$ & 0.820 & 782k & 267\\
+\ \ no frequency branch & ImageNet & 3 & 0.045 & 0.344 & 0.246 & $0.295\pm0.031$ & 0.823 & 782k & 266\\
 \bottomrule
 \end{tabular}
-\end{table}
-
-\subsection{Longer training and larger input, one seed}
-Table~\ref{tab:long} and Fig.~\ref{fig:acer} give the $112{\times}112$ runs. The 72k-parameter model trained from scratch beats ResNet-18 from scratch by a wide margin, but ResNet-18 had overfitted our small training set (final loss 0.034). The fair baseline is the pretrained ResNet-18 at 0.039, and the 72k model does not beat it. The best number comes from the pretrained ResNet-18 trunk with our two branches, 0.029, with about 14 times fewer parameters and 1.8 times fewer FLOPs than ResNet-18. The intervals touch (0.032 to 0.035), so this needs more seeds before we believe it. The frequency branch adds only 0.004 here, inside the noise, and the MobileNetV3-Small stem did worse than no pretraining at all.
-\begin{table}[t]
-\caption{ACER at $112{\times}112$ with 95\% bootstrap intervals; one seed.}
-\label{tab:long}
-\centering\footnotesize
-\setlength{\tabcolsep}{2pt}\scriptsize
-\begin{tabular}{llcccc}
-\toprule
-Model & Init & ACER [95\% CI] & AUC & Params & MFLOPs\\
-\midrule
-ResNet-18 & scratch & 0.115 [0.105, 0.125] & 0.953 & 11.2M & 485\\
-KiYa-LumiSpec & scratch & 0.051 [0.044, 0.059] & 0.988 & 72k & 18.8\\
-ResNet-18 & ImageNet & 0.039 [0.032, 0.044] & 0.993 & 11.2M & 485\\
-KiYa-LumiSpec, R18 trunk & ImageNet & \textbf{0.029} [0.024, 0.035] & \textbf{0.996} & 782k & 267\\
-\ \ no frequency branch & ImageNet & 0.034 [0.029, 0.039] & 0.996 & 782k & 266\\
-\ \ MobileNetV3-S stem & ImageNet & 0.084 [0.075, 0.095] & 0.976 & 971k & 24.2\\
-\bottomrule
-\end{tabular}
-\end{table}
+\end{table*}
+Table~\ref{tab:main} is the main result, and it is sobering. In-domain, KiYa-LumiSpec is far better than a scratch ResNet-18 (0.086 against 0.172, all three paired seeds, $p{=}0.015$), but it is still behind the ImageNet models. Across datasets every scratch model is close to chance on CASIA-FASD, and our scratch model does not beat ResNet-18 trained from scratch (difference 0.019 in our favour, $\pm0.087$, not significant). An ImageNet-pretrained ResNet-18 generalises clearly best (0.256), and our pretrained-trunk variant is second (0.293). Combining our branches with the ResNet-18 trunk therefore \emph{lost} to plain ResNet-18 across datasets in two of three seeds; it won in-domain on CelebA (0.046 against 0.057, three of three seeds, $p{=}0.016$), but that split is identity-unknown. Fig.~\ref{fig:cross} shows the picture. The earlier claim that the pretrained-trunk model beats pretrained ResNet-18 does not survive.
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\columnwidth]{fig_acer.pdf}
-\caption{ACER with 95\% bootstrap intervals at $112{\times}112$ (Table~\ref{tab:long}). Blue bars are KiYa-LumiSpec variants.}
-\label{fig:acer}
+\includegraphics[width=0.95\columnwidth]{fig_cross.pdf}
+\caption{Cross-dataset ACER of models trained on CelebA-Spoof. Dotted line: chance (0.5).}
+\label{fig:cross}
 \end{figure}
 
-\subsection{Reliability, cost and speed}
-Table~\ref{tab:rel} puts the $112{\times}112$ models side by side on things a deployment cares about. The worst-group ACER is the highest error among 12 groups (four skin-reflectance quartiles times three exposure thirds, both measured from the test frame itself). Scratch ResNet-18 is badly off in its worst group (0.285), while the 72k model keeps it to 0.094. The pretrained trunk with our branches has the lowest ECE (0.008), meaning its confidence matches how often it is right. On latency, the 72k model needs 4.2~ms per image on our two-core CPU against 12.4~ms for ResNet-18. The trunk variant is not faster than pretrained ResNet-18 here (9.5 against 12.0~ms); it saves parameters, not time.
+\subsection{Subject-disjoint training sources}
 \begin{table}[t]
-\caption{Reliability and cost at $112{\times}112$. ECE: expected calibration error. Worst: highest ACER over 12 groups. ms: CPU latency per image.}
-\label{tab:rel}
+\caption{Trained on CASIA-FASD or NUAA (subject-disjoint, two seeds). In = ACER on the source's own test subjects; Cross = mean over the other two sources.}
+\label{tab:rev}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Train CASIA} & \multicolumn{2}{c}{Train NUAA}\\
+Model & In & Cross & In & Cross\\
+\midrule
+KiYa-LumiSpec & 0.052 & 0.506 & 0.294 & 0.484\\
+\ \ no frequency & 0.057 & 0.505 & 0.393 & 0.486\\
+\ \ no gate & 0.040 & 0.507 & 0.248 & 0.477\\
+ResNet-18 (ImageNet) & 0.008 & 0.338 & \textbf{0.005} & 0.431\\
+KiYa-LumiSpec, R18 trunk & \textbf{0.002} & \textbf{0.321} & 0.037 & \textbf{0.430}\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:rev} shows the subject-disjoint in-domain error is low for the ImageNet models (0.002 to 0.037) and cross-dataset error is high for everyone, with the small scratch models at chance (about 0.5). On NUAA, our scratch model's in-domain error is poor (0.29), and removing the frequency branch made it worse (0.39), though with two seeds and tiny data we do not read much into that.
+
+\subsection{Controlled light}
+\begin{table}[t]
+\caption{ACER on CelebA test under light changes, threshold fixed on clean validation (700 images per changed condition).}
+\label{tab:ill}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+Model & Clean & $\times$0.5 & $\times$0.25 & $\times$0.12 & $\times$2.5\\
+\midrule
+KiYa-LumiSpec & 0.086 & 0.251 & 0.315 & 0.361 & 0.416\\
+\ \ no frequency & 0.087 & 0.251 & 0.316 & 0.362 & 0.419\\
+\ \ no gate & 0.088 & 0.259 & 0.303 & 0.363 & 0.412\\
+CDCN-style & 0.070 & 0.253 & 0.281 & 0.360 & 0.298\\
+ResNet-18 scratch & 0.172 & 0.216 & 0.262 & 0.370 & 0.424\\
+ResNet-18 ImageNet & 0.057 & 0.125 & 0.157 & 0.224 & \textbf{0.236}\\
+KiYa-LumiSpec, R18 & \textbf{0.046} & \textbf{0.124} & \textbf{0.144} & \textbf{0.211} & 0.327\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:ill} is the test the design was built for, and our scratch model is not robust: its error rises from 0.086 to 0.361 when the image is dimmed to 12\% and is no better than the others. The pretrained-trunk variant is lowest under dimming (0.211 against 0.224 for ResNet-18, within seed spread) but worse under over-exposure (0.327 against 0.236). With a threshold fixed on clean data, every model degrades heavily. The log-DCT invariance is an exact property of the feature, but the network does not keep it end to end: the spatial branch, the noise added by dimming, and the threshold shift all remain. Training from CASIA gave a mixed picture: the pretrained-trunk model reached 0.051 under 12\% light against 0.203 for ResNet-18, while training from NUAA gave the reverse (0.428 against 0.274), both with two seeds.
+
+\subsection{Do the frequency branch and the gate help?}
+\begin{table}[t]
+\caption{Paired differences, first minus second (negative favours the first), across seeds. Wins: seeds where the first model is better. $p$: paired $t$-test, uncorrected.}
+\label{tab:pair}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}\scriptsize
 \begin{tabular}{llcccc}
 \toprule
-Model & Init & ECE & Worst & ms & MFLOPs\\
+Comparison & Setting & $n$ & Diff. & Wins & $p$\\
 \midrule
-ResNet-18 & scratch & 0.020 & 0.285 & 12.4 & 485\\
-KiYa-LumiSpec & scratch & 0.016 & \textbf{0.094} & \textbf{4.2} & \textbf{18.8}\\
-ResNet-18 & ImageNet & 0.011 & 0.075 & 12.0 & 485\\
-KiYa-LumiSpec, R18 trunk & ImageNet & \textbf{0.008} & 0.071 & 9.5 & 267\\
-\ \ no frequency branch & ImageNet & 0.009 & \textbf{0.063} & 7.8 & 266\\
+with vs.\ without frequency & in-domain & 5 & $-0.001$ & 2/5 & 0.53\\
+ & cross-dataset & 5 & $-0.026$ & 3/5 & 0.21\\
+ & cross, dim $\times$0.12 & 5 & $-0.017$ & 5/5 & 0.036\\
+with vs.\ without frequency (R18) & cross, dim & 3 & $-0.011$ & 3/3 & 0.27\\
+with vs.\ fixed gate & cross-dataset & 5 & $-0.002$ & 2/5 & 0.87\\
+ & cross, dim $\times$0.12 & 5 & $+0.006$ & 2/5 & 0.27\\
+KiYa vs.\ ResNet-18 scratch & in-domain & 3 & $-0.083$ & 3/3 & 0.015\\
+KiYa-R18 vs.\ ResNet-18 ImageNet & cross-dataset & 3 & $+0.036$ & 1/3 & 0.42\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\subsection{Error types and abstention}
-Table~\ref{tab:err} splits ACER into its two parts. Scratch ResNet-18 lets through 12.4\% of attacks and rejects 10.6\% of real faces. The 72k model cuts both (4.1\% and 6.1\%). The pretrained trunk with our branches has the lowest of both (2.7\% and 3.1\%). The last column keeps the 90\% of test images where the model is most confident, using the distance of the probability from 0.5, and reports the error on those. This is a simple confidence rule, not the conformal step, which we have not tested on real data. Even this simple rule drops the 72k model's error to 0.024, and the trunk variant's to 0.009.
-\begin{table}[t]
-\caption{Error types at $112{\times}112$. APCER: attacks accepted; BPCER: real faces rejected; Err@90: error on the 90\% most confident images.}
-\label{tab:err}
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}\scriptsize
-\begin{tabular}{llcccc}
-\toprule
-Model & Init & APCER & BPCER & AUC & Err@90\\
-\midrule
-ResNet-18 & scratch & 0.124 & 0.106 & 0.953 & 0.082\\
-KiYa-LumiSpec & scratch & 0.041 & 0.061 & 0.987 & 0.024\\
-ResNet-18 & ImageNet & 0.040 & 0.038 & 0.993 & 0.016\\
-KiYa-LumiSpec, R18 trunk & ImageNet & \textbf{0.027} & \textbf{0.031} & \textbf{0.996} & \textbf{0.009}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Dim light}
-We split test images into thirds by measured mean luminance. At $64{\times}64$ the darkest third had an error of about 0.23 for KiYa-LumiSpec and 0.22 for ResNet-18, so no benefit showed up there. At $112{\times}112$ (Table~\ref{tab:exp}) the picture is better but mixed. In the darkest third, the scratch 72k model has an ACER of 0.069 against 0.161 for scratch ResNet-18, and the trunk variant has 0.041 against 0.050 for pretrained ResNet-18. In the brightest third, however, the pretrained ResNet-18 is a little better (0.032 against 0.035). The darkest third is not the hardest for any model, which tells us that image content and attack type matter more than brightness in this set. These frames are naturally dark or bright, not synthetic, but the differences between thirds are small and come from one seed, so this is an encouraging sign and not evidence of a lighting benefit.
-\begin{table}[t]
-\caption{ACER by measured brightness third at $112{\times}112$ (one seed).}
-\label{tab:exp}
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}\scriptsize
-\begin{tabular}{llccc}
-\toprule
-Model & Init & Darkest & Middle & Brightest\\
-\midrule
-ResNet-18 & scratch & 0.161 & 0.106 & 0.107\\
-KiYa-LumiSpec & scratch & \textbf{0.069} & \textbf{0.033} & 0.065\\
-ResNet-18 & ImageNet & 0.050 & 0.044 & \textbf{0.032}\\
-KiYa-LumiSpec, R18 trunk & ImageNet & \textbf{0.041} & \textbf{0.020} & 0.035\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\columnwidth]{fig_cost.pdf}
-\caption{Error against compute at $112{\times}112$ (squares: ResNet-18; circles: our variants). Lower and further left is better.}
-\label{fig:cost}
-\end{figure}
-Fig.~\ref{fig:cost} shows the trade-off. The scratch 72k model sits far to the left of every ResNet-18 point, and the trunk variant is the lowest point overall.
-
-\subsection{Seed-by-seed view of the ablation}
-Table~\ref{tab:seed} lists each $64{\times}64$ seed so the reader can see how much the numbers move. The seed-to-seed spread (0.150 to 0.174) is as large as some of the gaps we discuss, which is why we keep calling the small differences noise.
-\begin{table}[t]
-\caption{ACER at $64{\times}64$ for each seed.}
-\label{tab:seed}
-\centering\footnotesize
-\begin{tabular}{lccc}
-\toprule
-Model & Seed 0 & Seed 1 & Seed 2\\
-\midrule
-KiYa-LumiSpec & 0.161 & 0.174 & 0.150\\
-\ \ no frequency branch & 0.176 & 0.194 & 0.164\\
-\ \ no gate (fixed 0.5) & 0.168 & 0.176 & 0.158\\
-MobileNetV3-S (scratch) & 0.343 & 0.338 & 0.362\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{What did not work}
-Three things hurt and we dropped them. The consistency term pulled predictions on dark copies toward the bright ones and raised ACER to 0.267. The group loss from RE-Guard lowered accuracy. And a MobileNetV3-Small stem gave 0.084 at $112{\times}112$, worse than our scratch network at 0.051, even with ImageNet weights.
+Table~\ref{tab:pair} answers the question directly. The frequency branch has no effect in-domain. Its one clear signal is under dim light on unseen datasets, where it lowered ACER in all five seeds by 0.017 on average ($p{=}0.036$). We ran many comparisons without correction, and a correction would take this signal below the usual threshold, so we treat it as a lead and not a finding. The gate showed no benefit in any setting, so our data do not support keeping it as a claimed contribution.
 
 \section{Discussion}
-Put simply, a small network with a log-domain DCT branch can match or beat ResNet-18 on this set of real attacks at a fraction of the cost. We think the reason is a mix of two things. The frequency branch gives the network a texture cue that does not move when brightness moves, so it does not have to learn that cue again at each exposure. The CDC layers pick up local gradients that survive on a small training set, where a large network overfits (ResNet-18 reached a training loss of 0.034 and a test ACER of 0.115). We have not isolated these two reasons, so they remain explanations we find plausible, not findings.
+Put plainly, the evidence now supports a narrow claim. A 72k-parameter network with a log-DCT branch is much smaller than ResNet-18 and beats a scratch-trained ResNet-18 on in-domain error, with 26 times fewer FLOPs. That is the efficiency result, and it holds across seeds. It does not generalise across datasets any better than a scratch ResNet-18 does, and it is not robust to strong dimming. The best generalisers here are ImageNet models, and the best of them is the plain ResNet-18, so our design is a smaller, cheaper alternative and not a more accurate one.
 
-The honest weak spots are these. The frequency branch gave only 0.005 at $112{\times}112$ with the pretrained trunk, which is inside the noise. The dim-light gain is small and mixed. The best model uses ImageNet weights, so it is not a like-for-like match with the scratch models. And pretrained ResNet-18 remains a strong baseline that our best model beats only narrowly.
+Why might this happen? Our guesses, which we have not tested, are that (a) 2000 training images of one dataset teach any model the quirks of that camera and attack type, and (b) our dim-light augmentation adds noise that the DCT branch cannot undo. The frequency lead under dim light fits (b) a little, but it is one signal.
 
-\subsection{Every variant we ran}
-Table~\ref{tab:all} lists all models we trained, including those that lost, so nothing is hidden. The cost column is twice the multiply-accumulates at the stated input size.
 \begin{table}[t]
-\caption{All trained variants. ACER at $112{\times}112$ except where noted ($^{\dagger}$: $64{\times}64$, mean of three seeds).}
-\label{tab:all}
+\caption{Cross-dataset ACER (mean of CASIA and NUAA) for each seed, trained on CelebA-Spoof. The spread between seeds is as large as most gaps.}
+\label{tab:seeds}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}\scriptsize
-\begin{tabular}{lcc}
+\begin{tabular}{lccccc}
 \toprule
-Variant & ACER & Params\\
+Model & S0 & S1 & S2 & S3 & S4\\
 \midrule
-KiYa-LumiSpec, R18 trunk, ImageNet & 0.029 & 782k\\
-\ \ without frequency branch & 0.034 & 782k\\
-ResNet-18, ImageNet & 0.039 & 11.2M\\
-KiYa-LumiSpec, scratch & 0.051 & 72k\\
-KiYa-LumiSpec, MobileNetV3-S stem, ImageNet & 0.084 & 971k\\
-ResNet-18, scratch & 0.115 & 11.2M\\
-KiYa-LumiSpec, scratch$^{\dagger}$ & 0.162 & 72k\\
-\ \ without frequency branch$^{\dagger}$ & 0.178 & 72k\\
-\ \ without gate$^{\dagger}$ & 0.167 & 72k\\
-MobileNetV3-S, scratch$^{\dagger}$ & 0.348 & --\\
+KiYa-LumiSpec & 0.313 & 0.297 & 0.419 & 0.314 & 0.398\\
+\ \ no frequency & 0.399 & 0.318 & 0.406 & 0.313 & 0.436\\
+\ \ no gate & 0.362 & 0.313 & 0.406 & 0.302 & 0.370\\
+ResNet-18 (ImageNet) & 0.259 & 0.330 & 0.181 & -- & --\\
+KiYa-LumiSpec, R18 & 0.325 & 0.294 & 0.260 & -- & --\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\section{Threats to Validity}
-\emph{Subject overlap.} If the same person appears in training and test, a model can win by remembering faces. This lifts every model, but it may lift a large pretrained network more than a small one, so the ranking could change under a subject-disjoint split.
-
-\emph{Small training set.} With 3000 training images, a big network overfits quickly. Part of the gap between scratch KiYa-LumiSpec and scratch ResNet-18 may come from that, and the pretrained comparison is the fairer one. There the gap is small.
-
-\emph{One seed.} The $112{\times}112$ numbers are single runs. The three-seed study at $64{\times}64$ shows spreads of about 0.02 in ACER, which is as large as the pretrained gap of 0.010. We therefore do not call the pretrained result a win.
-
-\emph{Threshold and calibration.} We pick the threshold on validation data drawn from the same source as the test data. Under a new camera or a new attack type, the threshold and the calibration will shift, and we have not measured by how much.
-
-\section{Notes for Deployment}
-The scratch model has 72k parameters, which is about 0.3~MB in 32-bit floats, and needs 18.8 MFLOPs per $112{\times}112$ frame. On our two-core CPU it took 4.2~ms per image. We did not test quantisation, a phone chip or an end-to-end camera pipeline, so these numbers say the model is small, not that it is ready to ship. The frequency branch is a fixed strided convolution plus a few light layers, so we expect it to export to common runtimes, but we have not tried.
-
-\section{Reproducibility and Responsible Use}
-\emph{Reproducibility.} The code, the unit tests for the gain-invariance claim, the pre-registration note and every result file are in the repository named above. Seeds, input size, epochs and learning rates are listed in Section~VIII, and each result folder stores the raw metrics so the tables here can be rebuilt. The CelebA-Spoof mirror is a third-party copy of the dataset; we have not checked its licence terms and users should do so before reuse.
-
-\emph{Responsible use.} A PAD system decides whether a person gets into a phone, a building or a bank account, so its errors fall on people. A false reject locks out a real user, and a false accept lets an attacker in. Our data has no demographic labels, so we cannot say whether these errors fall evenly across skin tones or ages. Until that is tested, we would not recommend this model for any real access-control decision.
-
+\begin{table}[t]
+\caption{Earlier claims and what happened to them after the evaluation was fixed.}
+\label{tab:corr}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}\scriptsize
+\begin{tabular}{p{3.6cm}p{4.3cm}}
+\toprule
+Earlier claim & Now\\
+\midrule
+ACER 0.051 vs.\ 0.115 for ResNet-18 (scratch) & In-domain 0.086 vs.\ 0.172, still ahead; ties across datasets\\
+Pretrained-trunk 0.029 beats ImageNet ResNet-18 0.039 & In-domain 0.046 vs.\ 0.057 (identity-unknown); loses across datasets\\
+Frequency branch helps in all seeds & No in-domain effect; one uncorrected lead under dim light\\
+Gate adapts to exposure & No measurable gain\\
+Lower worst-group error & Not re-tested; no demographic labels\\
+Split is a fair test & Withdrawn: identity-unknown or rebuilt by subject\\
+\bottomrule
+\end{tabular}
+\end{table}
 \section{Limitations and Future Work}
-\emph{One real-attack source.} The CelebA-Spoof mirror has no attack-type or skin-tone labels, so we report no fairness numbers.
-\emph{Possible overlap.} Subjects may appear in both train and test, which flatters every model.
-\emph{One seed for the large runs.} The 0.029 against 0.039 difference needs at least five seeds and a paired test.
-\emph{Pretrained weights.} The best model uses ImageNet weights, so it is not a like-for-like comparison with scratch models.
-\emph{No cross-dataset or real low-light test.} Next we plan OULU-NPU, CASIA-FASD, Replay-Attack and MSU-MFSD in leave-one-out form, CeFA for ethnicity-labelled attacks, and a small real webcam set in dim, normal and bright light, with the thresholds fixed before any run. The pre-registration note in the repository lists the gates we intend to use: subject-disjoint splits, at least five seeds for any claimed win, a paired test against the pretrained baseline, and a stated cut-off for what counts as a dim-light benefit. If the model fails those gates, we will report that.
+\emph{Small data and few seeds.} We used 1000 images per class for training and two to five seeds, so paired tests have little power. The pretrained comparisons have three seeds. \emph{CelebA is identity-unknown.} We cannot remove subject overlap there; the NUAA and CASIA splits we built are subject-disjoint, but they are small (CASIA test has 834 images from ten people). \emph{Synthetic light.} Our dimming is a simple physical model, not a real low-light camera, and we have no real dim-light webcam set. \emph{Datasets missing.} OULU-NPU, Replay-Attack, MSU-MFSD, SiW-M and CeFA were not reachable in our sandbox, and we ran no fairness test. \emph{Baselines.} The CDCN-style model is a reduced reimplementation, and we did not run FLIP, CFPL-FAS or CASO-PAD. \emph{Earlier numbers.} The first version of this paper reported an ACER of 0.029 for the pretrained-trunk model; that came from a split that probably shared identities and is withdrawn. Next we plan to add the missing datasets, a leave-one-dataset-out protocol with at least five seeds, a real dim-light capture set, and a test of whether training without dimming augmentation changes the frequency result.
 
 \section{Conclusion}
-KiYa-LumiSpec is a small face PAD network whose frequency branch is brightness-gain invariant by construction. On one real-attack set it matches ResNet-18 trained the same way with far fewer parameters and FLOPs, and with a pretrained trunk it gets the lowest error we measured, though not yet with confidence. We have not shown robustness to real low light, to other datasets or across skin tones, and we would not claim it until those tests are done. Code, tests and results are at github.com/yashi-7777/RE-Guard.
+After fixing the evaluation, KiYa-LumiSpec is a small and cheap PAD network that beats a scratch ResNet-18 in-domain, but it does not generalise across datasets better than the baselines, an ImageNet ResNet-18 beats it across datasets, and it is not robust to strong dimming. The frequency branch shows one uncorrected lead under dim light, and the gate shows nothing. We think the useful outcome is the evaluation: a subject-disjoint, multi-seed and cross-dataset protocol, and a record of which earlier claims did not survive it. Code, results and the unit tests are at github.com/yashi-7777/RE-Guard.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

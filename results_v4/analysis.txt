@@ -1,0 +1,93 @@
+
+=== source celeba (in-domain = celeba; cross = ['casia', 'nuaa']) ===
+KiYa-LumiSpec                n=5 in=0.086 casia=0.458 nuaa=0.238 cross=0.348±0.056 crossAUC=0.724
+ no frequency branch         n=5 in=0.087 casia=0.503 nuaa=0.245 cross=0.374±0.056 crossAUC=0.711
+ no gate (0.5)               n=5 in=0.088 casia=0.462 nuaa=0.239 cross=0.350±0.043 crossAUC=0.719
+CDCN-style (reduced)         n=3 in=0.070 casia=0.460 nuaa=0.372 cross=0.416±0.083 crossAUC=0.691
+ResNet-18 (scratch)          n=3 in=0.172 casia=0.533 nuaa=0.190 cross=0.361±0.021 crossAUC=0.711
+ResNet-18 (ImageNet)         n=3 in=0.057 casia=0.240 nuaa=0.273 cross=0.256±0.074 crossAUC=0.863
+KiYa-LumiSpec, R18 trunk     n=3 in=0.046 casia=0.329 nuaa=0.256 cross=0.293±0.033 crossAUC=0.820
+ no frequency branch         n=3 in=0.045 casia=0.344 nuaa=0.246 cross=0.295±0.031 crossAUC=0.823
+illumination (mean ACER over target sets & seeds):
+  KiYa-LumiSpec               clean=0.348 gain0.5=0.444 gain0.25=0.471 gain0.12=0.444 over2.5=0.442
+   no frequency branch        clean=0.374 gain0.5=0.449 gain0.25=0.469 gain0.12=0.461 over2.5=0.467
+   no gate (0.5)              clean=0.350 gain0.5=0.444 gain0.25=0.462 gain0.12=0.438 over2.5=0.431
+  CDCN-style (reduced)        clean=0.416 gain0.5=0.468 gain0.25=0.467 gain0.12=0.443 over2.5=0.412
+  ResNet-18 (scratch)         clean=0.361 gain0.5=0.457 gain0.25=0.492 gain0.12=0.501 over2.5=0.422
+  ResNet-18 (ImageNet)        clean=0.256 gain0.5=0.393 gain0.25=0.413 gain0.12=0.371 over2.5=0.426
+  KiYa-LumiSpec, R18 trunk    clean=0.293 gain0.5=0.407 gain0.25=0.439 gain0.12=0.392 over2.5=0.439
+   no frequency branch        clean=0.295 gain0.5=0.416 gain0.25=0.454 gain0.12=0.402 over2.5=0.438
+paired (negative = first is better), on cross-dataset clean ACER / in-domain ACER / dim(gain0.12) cross ACER:
+  kiya vs kiya_nofreq [cross]: n=5 diff=-0.026±0.039 wins=3/5 p_t=0.2052777844387825
+  kiya vs kiya_nofreq [in]: n=5 diff=-0.001±0.004 wins=2/5 p_t=0.5257018240792459
+  kiya vs kiya_nofreq [dim]: n=5 diff=-0.017±0.012 wins=5/5 p_t=0.036246955666587394
+  kiya vs kiya_nogate [cross]: n=5 diff=-0.002±0.031 wins=2/5 p_t=0.8681861392377869
+  kiya vs kiya_nogate [in]: n=5 diff=-0.002±0.003 wins=3/5 p_t=0.3086238672026034
+  kiya vs kiya_nogate [dim]: n=5 diff=+0.006±0.011 wins=2/5 p_t=0.26601337637112554
+  kiya vs resnet18 [cross]: n=3 diff=-0.019±0.087 wins=2/3 p_t=0.7445366742098686
+  kiya vs resnet18 [in]: n=3 diff=-0.083±0.018 wins=3/3 p_t=0.015339681221014723
+  kiya vs resnet18 [dim]: n=3 diff=-0.061±0.005 wins=3/3 p_t=0.0023250877491607326
+  kiya vs cdcn_lite [cross]: n=3 diff=-0.073±0.044 wins=3/3 p_t=0.10202446775261399
+  kiya vs cdcn_lite [in]: n=3 diff=+0.019±0.028 wins=0/3 p_t=0.36346866514626763
+  kiya vs cdcn_lite [dim]: n=3 diff=-0.002±0.053 wins=2/3 p_t=0.944469156420025
+  kiya_r18 vs resnet18_pre [cross]: n=3 diff=+0.036±0.063 wins=1/3 p_t=0.4222139257195734
+  kiya_r18 vs resnet18_pre [in]: n=3 diff=-0.011±0.002 wins=3/3 p_t=0.01596671143585596
+  kiya_r18 vs resnet18_pre [dim]: n=3 diff=+0.021±0.083 wins=1/3 p_t=0.704507692070488
+  kiya_r18 vs kiya_r18_nofreq [cross]: n=3 diff=-0.002±0.012 wins=2/3 p_t=0.7856147532948589
+  kiya_r18 vs kiya_r18_nofreq [in]: n=3 diff=+0.001±0.002 wins=1/3 p_t=0.5254210021237506
+  kiya_r18 vs kiya_r18_nofreq [dim]: n=3 diff=-0.011±0.012 wins=3/3 p_t=0.2660065827615297
+  kiya vs resnet18_pre [cross]: n=3 diff=+0.086±0.138 wins=1/3 p_t=0.3925330397689969
+  kiya vs resnet18_pre [in]: n=3 diff=+0.032±0.020 wins=0/3 p_t=0.10696943714885945
+  kiya vs resnet18_pre [dim]: n=3 diff=+0.070±0.060 wins=0/3 p_t=0.17883317305351365
+
+=== source casia (in-domain = casia; cross = ['celeba', 'nuaa']) ===
+KiYa-LumiSpec                n=2 in=0.052 celeba=0.593 nuaa=0.419 cross=0.506±0.020 crossAUC=0.524
+ no frequency branch         n=2 in=0.057 celeba=0.581 nuaa=0.429 cross=0.505±0.020 crossAUC=0.542
+ no gate (0.5)               n=2 in=0.040 celeba=0.583 nuaa=0.431 cross=0.507±0.020 crossAUC=0.531
+ResNet-18 (ImageNet)         n=2 in=0.008 celeba=0.455 nuaa=0.222 cross=0.338±0.029 crossAUC=0.731
+KiYa-LumiSpec, R18 trunk     n=2 in=0.002 celeba=0.405 nuaa=0.238 cross=0.321±0.007 crossAUC=0.747
+illumination (mean ACER over target sets & seeds):
+  KiYa-LumiSpec               clean=0.506 gain0.5=0.515 gain0.25=0.513 gain0.12=0.495 over2.5=0.440
+   no frequency branch        clean=0.505 gain0.5=0.499 gain0.25=0.499 gain0.12=0.491 over2.5=0.477
+   no gate (0.5)              clean=0.507 gain0.5=0.517 gain0.25=0.516 gain0.12=0.499 over2.5=0.476
+  ResNet-18 (ImageNet)        clean=0.338 gain0.5=0.382 gain0.25=0.417 gain0.12=0.463 over2.5=0.442
+  KiYa-LumiSpec, R18 trunk    clean=0.321 gain0.5=0.409 gain0.25=0.453 gain0.12=0.485 over2.5=0.381
+paired (negative = first is better), on cross-dataset clean ACER / in-domain ACER / dim(gain0.12) cross ACER:
+  kiya vs kiya_nofreq [cross]: n=2 diff=+0.001±0.000 wins=0/2 p_t=None
+  kiya vs kiya_nofreq [in]: n=2 diff=-0.005±0.015 wins=1/2 p_t=None
+  kiya vs kiya_nofreq [dim]: n=2 diff=+0.004±0.008 wins=1/2 p_t=None
+  kiya vs kiya_nogate [cross]: n=2 diff=-0.001±0.001 wins=2/2 p_t=None
+  kiya vs kiya_nogate [in]: n=2 diff=+0.012±0.008 wins=0/2 p_t=None
+  kiya vs kiya_nogate [dim]: n=2 diff=-0.004±0.009 wins=1/2 p_t=None
+  kiya_r18 vs resnet18_pre [cross]: n=2 diff=-0.017±0.023 wins=2/2 p_t=None
+  kiya_r18 vs resnet18_pre [in]: n=2 diff=-0.006±0.012 wins=1/2 p_t=None
+  kiya_r18 vs resnet18_pre [dim]: n=2 diff=+0.022±0.080 wins=1/2 p_t=None
+  kiya vs resnet18_pre [cross]: n=2 diff=+0.167±0.050 wins=0/2 p_t=None
+  kiya vs resnet18_pre [in]: n=2 diff=+0.045±0.008 wins=0/2 p_t=None
+  kiya vs resnet18_pre [dim]: n=2 diff=+0.032±0.079 wins=1/2 p_t=None
+
+=== source nuaa (in-domain = nuaa; cross = ['celeba', 'casia']) ===
+KiYa-LumiSpec                n=2 in=0.294 celeba=0.475 casia=0.494 cross=0.484±0.020 crossAUC=0.567
+ no frequency branch         n=2 in=0.393 celeba=0.472 casia=0.500 cross=0.486±0.019 crossAUC=0.572
+ no gate (0.5)               n=2 in=0.248 celeba=0.460 casia=0.494 cross=0.477±0.024 crossAUC=0.577
+ResNet-18 (ImageNet)         n=2 in=0.005 celeba=0.482 casia=0.380 cross=0.431±0.032 crossAUC=0.617
+KiYa-LumiSpec, R18 trunk     n=2 in=0.037 celeba=0.384 casia=0.476 cross=0.430±0.058 crossAUC=0.652
+illumination (mean ACER over target sets & seeds):
+  KiYa-LumiSpec               clean=0.484 gain0.5=0.476 gain0.25=0.481 gain0.12=0.476 over2.5=0.429
+   no frequency branch        clean=0.486 gain0.5=0.488 gain0.25=0.495 gain0.12=0.500 over2.5=0.474
+   no gate (0.5)              clean=0.477 gain0.5=0.480 gain0.25=0.484 gain0.12=0.472 over2.5=0.412
+  ResNet-18 (ImageNet)        clean=0.431 gain0.5=0.424 gain0.25=0.428 gain0.12=0.448 over2.5=0.392
+  KiYa-LumiSpec, R18 trunk    clean=0.430 gain0.5=0.434 gain0.25=0.455 gain0.12=0.477 over2.5=0.423
+paired (negative = first is better), on cross-dataset clean ACER / in-domain ACER / dim(gain0.12) cross ACER:
+  kiya vs kiya_nofreq [cross]: n=2 diff=-0.002±0.001 wins=2/2 p_t=None
+  kiya vs kiya_nofreq [in]: n=2 diff=-0.099±0.042 wins=2/2 p_t=None
+  kiya vs kiya_nofreq [dim]: n=2 diff=-0.024±0.005 wins=2/2 p_t=None
+  kiya vs kiya_nogate [cross]: n=2 diff=+0.007±0.004 wins=0/2 p_t=None
+  kiya vs kiya_nogate [in]: n=2 diff=+0.046±0.033 wins=0/2 p_t=None
+  kiya vs kiya_nogate [dim]: n=2 diff=+0.004±0.005 wins=0/2 p_t=None
+  kiya_r18 vs resnet18_pre [cross]: n=2 diff=-0.001±0.026 wins=1/2 p_t=None
+  kiya_r18 vs resnet18_pre [in]: n=2 diff=+0.031±0.054 wins=1/2 p_t=None
+  kiya_r18 vs resnet18_pre [dim]: n=2 diff=+0.029±0.009 wins=0/2 p_t=None
+  kiya vs resnet18_pre [cross]: n=2 diff=+0.053±0.052 wins=0/2 p_t=None
+  kiya vs resnet18_pre [in]: n=2 diff=+0.288±0.120 wins=0/2 p_t=None
+  kiya vs resnet18_pre [dim]: n=2 diff=+0.028±0.022 wins=0/2 p_t=None

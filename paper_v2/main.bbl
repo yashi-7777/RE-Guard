@@ -44,6 +44,25 @@
 ``Revisiting pixel-wise supervision for face anti-spoofing,'' arXiv:2011.12032,
   2021.
 
+\bibitem{fang2022wacv}
+M.~Fang, N.~Damer, F.~Kirchbuchner, and A.~Kuijper, ``Learnable multi-level
+  frequency decomposition and hierarchical attention mechanism for generalized
+  face presentation attack detection,'' WACV 2022, arXiv:2109.07950, 2022.
+
+\bibitem{tscnn}
+``Attention based two stream convolutional networks for face spoofing detection
+  (rgb and multi-scale retinex streams),'' Queen's University Belfast
+  repository, n.d.
+
+\bibitem{camera2021}
+B.~Chen, W.~Yang, H.~Li, S.~Wang, and S.~Kwong, ``Camera invariant feature
+  learning for generalized face anti-spoofing,'' arXiv:2101.10075, 2021.
+
+\bibitem{howard2026}
+J.~J. Howard, R.~O. Plesh, Y.~B. Sirotin, and J.~L. Tipton, ``Robustness of
+  presentation attack detection in remote identity validation scenarios,''
+  arXiv:2602.00109, 2026.
+
 \bibitem{fang2022fair}
 ``Fairness in face presentation attack detection,'' arXiv:2209.09035, 2022.
 
@@ -51,12 +70,25 @@
 ``Race bias analysis of bona fide errors in face anti-spoofing,''
   arXiv:2210.05366, 2022.
 
+\bibitem{peixoto2011}
+B.~Peixoto, C.~Michelassi, and A.~Rocha, ``Face liveness detection under bad
+  illumination conditions,'' ICIP 2011, 2011.
+
 \bibitem{celebamirror}
 ``{CelebA-Spoof} for face anti-spoofing (test split mirror),'' Hugging Face
   dataset nguyenkhoa/celeba-spoof-for-face-antispoofing-test, 2026.
 
-\bibitem{timm}
-``{PyTorch} image models ({timm}),''
-  https://github.com/huggingface/pytorch-image-models, 2019.
+\bibitem{casiafasd}
+``{CASIA-FASD} face anti-spoofing database (hugging face mirror
+  akahana/anti-spoofing-casiafasd),'' original: Zhang et al., ICB 2012, 2012.
+
+\bibitem{nuaa}
+``{NUAA} imposter database (hugging face mirror
+  akahana/anti-spoofing-nuaaaa),'' original: Tan et al., ECCV 2010, 2010.
+
+\bibitem{cdcn2020}
+Z.~Yu, C.~Zhao, Z.~Wang, Y.~Qin, Z.~Su, X.~Li, F.~Zhou, and G.~Zhao,
+  ``Searching central difference convolutional networks for face
+  anti-spoofing,'' CVPR 2020, 2020.
 
 \end{thebibliography}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.19)  30 NOV 2026 16:22
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.11.19)  1 DEC 2026 03:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -637,23 +637,43 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 ** WARNING: \thanks is locked out when in conference mode (line 18).
 
-Underfull \hbox (badness 10000) in paragraph at lines 41--42
-[]\T1/ptm/m/n/10 an open im-ple-men-ta-tion with unit tests at
- []
-
-
-Underfull \hbox (badness 1635) in paragraph at lines 55--55
+Underfull \hbox (badness 1635) in paragraph at lines 54--54
 []|\T1/ptm/m/n/8 Prompt learn-ing with-out do-
  []
 
 
-Underfull \hbox (badness 4316) in paragraph at lines 56--56
+Underfull \hbox (badness 4316) in paragraph at lines 55--55
 []|\T1/ptm/m/n/8 Compact net-works on PAD
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 58--58
+Underfull \hbox (badness 10000) in paragraph at lines 57--57
 []|\T1/ptm/m/n/8 Demographic and thresh-old
+ []
+
+
+Underfull \hbox (badness 6510) in paragraph at lines 58--58
+[]|\T1/ptm/m/n/8 Learnable DCT fil-ters plus
+ []
+
+
+Underfull \hbox (badness 2846) in paragraph at lines 58--59
+[]|\T1/ptm/m/n/8 Partly; ours dif-fers by log-
+ []
+
+
+Underfull \hbox (badness 3713) in paragraph at lines 58--59
+\T1/ptm/m/n/8 domain AC fea-tures and a
+ []
+
+
+Underfull \hbox (badness 6173) in paragraph at lines 59--59
+[]|\T1/ptm/m/n/8 Two-stream RGB +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 59--59
+[]|\T1/ptm/m/n/8 Illumination-invariant retinex
  []
 
 [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-
@@ -661,45 +681,39 @@ dist/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-Overfull \hbox (25.5679pt too wide) detected at line 107
+Overfull \hbox (25.5679pt too wide) detected at line 110
 []\OML/cmm/m/it/10 C[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 m; n\OT1/cmr/m/n/10 ) =
  \OML/cmm/m/it/10 [][] [] y\OT1/cmr/m/n/10 (8\OML/cmm/m/it/10 m[]i; \OT1/cmr/
 m/n/10 8\OML/cmm/m/it/10 n[]j\OT1/cmr/m/n/10 ) [] [] [] []\OML/cmm/m/it/10 :
  []
 
-[2]
-Underfull \hbox (badness 1442) in paragraph at lines 178--195
-[]\T1/ptm/m/n/10 Table IV[] gives the $\OT1/cmr/m/n/10 64[]64$ \T1/ptm/m/n/10 r
-uns. KiYa-LumiSpec ties
+[2] [3]
+<fig_cross.pdf, id=34, 245.718pt x 158.99399pt>
+File: fig_cross.pdf Graphic file (type pdf)
+<use fig_cross.pdf>
+Package pdftex.def Info: fig_cross.pdf  used on input line 201.
+(pdftex.def)             Requested size: 239.39923pt x 154.91296pt.
+ [4 <./fig_cross.pdf>]
+Underfull \hbox (badness 7667) in paragraph at lines 304--305
+[]|\T1/ptm/m/n/7 In-domain 0.046 vs. 0.057 (identity-
  []
 
-[3]
-<fig_acer.pdf, id=32, 245.718pt x 166.22101pt>
-File: fig_acer.pdf Graphic file (type pdf)
-<use fig_acer.pdf>
-Package pdftex.def Info: fig_acer.pdf  used on input line 218.
-(pdftex.def)             Requested size: 239.39923pt x 161.95447pt.
-<fig_cost.pdf, id=33, 245.718pt x 166.22101pt>
-File: fig_cost.pdf Graphic file (type pdf)
-<use fig_cost.pdf>
-Package pdftex.def Info: fig_cost.pdf  used on input line 283.
-(pdftex.def)             Requested size: 226.79846pt x 153.42989pt.
- [4 <./fig_acer.pdf>] [5 <./fig_cost.pdf>] (./main.bbl
+(./main.bbl [5]
 Underfull \hbox (badness 10000) in paragraph at lines 44--46
 []\T1/ptm/m/n/8 ``Revisiting pixel-wise su-per-vi-sion for face anti-spoofing,'
 '
  []
 
 
-Underfull \hbox (badness 2293) in paragraph at lines 51--53
+Underfull \hbox (badness 2293) in paragraph at lines 70--72
 []\T1/ptm/m/n/8 ``Race bias anal-y-sis of bona fide er-rors in face anti-spoofi
 ng,''
  []
 
 
-Overfull \hbox (3.10156pt too wide) in paragraph at lines 59--61
-[]\T1/ptm/m/n/8 ``PyTorch im-age mod-els (timm),'' https://github.com/huggingfa
-ce/pytorch-
+Underfull \hbox (badness 2556) in paragraph at lines 82--84
+[]\T1/ptm/m/n/8 ``CASIA-FASD face anti-spoofing database (hug-ging face mir-ror
+
  []
 
 )
@@ -714,41 +728,44 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[6] (./main.aux)
+[6
+
+] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 15101 strings out of 476106
- 298719 string characters out of 5793932
- 1951975 words of memory out of 5000000
- 36828 multiletter control sequences out of 15000+600000
- 674693 words of font info for 156 fonts, out of 8000000 for 9000
+ 15110 strings out of 476106
+ 298735 string characters out of 5793932
+ 1962975 words of memory out of 5000000
+ 36831 multiletter control sequences out of 15000+600000
+ 677348 words of font info for 162 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 84i,14n,93p,1557b,868s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
-r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/shar
-e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/pub
-lic/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsf
-onts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/
-cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.
-pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></u
-sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/shar
-e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/f
-onts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
-/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.
-pfb>
-Output written on main.pdf (6 pages, 253832 bytes).
+ 84i,14n,93p,1508b,868s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr
+/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share
+/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texli
+ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmmi9.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
+blic/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/c
+m/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr
+/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share
+/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texliv
+e/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf
+-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/f
+onts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/
+times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (6 pages, 260724 bytes).
 PDF statistics:
- 233 PDF objects out of 1000 (max. 8388607)
- 90 compressed objects within 1 object stream
+ 183 PDF objects out of 1000 (max. 8388607)
+ 87 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
- 23 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 18 words of extra memory for PDF output out of 10000 (max. 10000000)
 
