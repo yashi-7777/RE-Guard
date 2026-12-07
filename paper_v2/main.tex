@@ -36,27 +36,28 @@ This version treats the third problem as the main one. We rebuilt the evaluation
 
 \section{Related Work and Gap Analysis}
 Surveys sort PAD into pixel wise supervision, domain generalisation and domain adaptation \cite{yu2021survey,pixel2021}. Table~\ref{tab:gap} lists the closest recent work and the gap we see in each. We read these papers at abstract level, and we did not run a systematic prior art search, so ``gap'' means gap in what we read. Frequency features, retinex style illumination invariance and camera invariance are all established in PAD \cite{fang2022wacv,tscnn,camera2021}, and commercial PAD is known to degrade in low light \cite{howard2026}. We therefore do not claim novelty for any of these ideas. What we did not find in what we read is the specific combination of block DCT AC features of log luminance with an exposure conditioned gate in a compact network, and even that is only a statement about our reading, not a verified novelty claim.
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Related work and the gap we see in each.}
 \label{tab:gap}
-\centering\footnotesize
-\begin{tabular}{p{2.6cm}p{3.6cm}p{5.6cm}p{3.6cm}}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{2.5cm}}
 \toprule
-Work & Approach & Gap we see & Addressed here?\\
+Work & Approach and gap we see & Addressed here?\\
 \midrule
-FLIP \cite{flip2023} & CLIP initialised ViT, language guidance & Large backbone; not for a CPU only device & No; we do not match CLIP class accuracy\\
-CFPL-FAS \cite{cfpl2024} & Prompt learning without domain labels & Same family; compute cost not the focus & No\\
-Lightweight study \cite{light2023} & Compact networks on PAD benchmarks & Illumination change is not the subject & Partly; we test one illumination aware design\\
-CASO-PAD \cite{caso2026} & Content adaptive spatial operators, mobile class & No illumination invariant frequency cue stated in the abstract & Partly; same size class, different idea\\
-Fairness in PAD \cite{fang2022fair,race2022} & Demographic and threshold analysis & Not combined with a compact model or with low light & No; no skin tone data in this study\\
-Frequency aware PAD \cite{fang2022wacv} & Learnable DCT filters plus RGB stream; argued to be less affected by sensor and light changes & Frequency on the raw image, not log; no gate by exposure & Partly; ours differs by log domain AC features and a probe gate\\
-Two stream RGB + retinex \cite{tscnn} & Illumination invariant retinex stream & Heavy preprocessing; not compact & Partly; a different route to light invariance\\
-Camera invariant PAD \cite{camera2021} & High frequency decomposition for sensor shifts & Aimed at camera shift, not exposure & No\\
-Bad light liveness \cite{peixoto2011} & Illumination handling for classical features & Pre deep learning & No\\
-RE-Guard (ours) & Reflectance block, group loss, ITA input & Needed a clean image; group loss hurt; worse than ResNet-18 & Yes for the reference problem; the rest dropped\\
+FLIP \cite{flip2023} & CLIP initialised ViT, language guidance. Gap: Large backbone; not for a CPU only device & No; we do not match CLIP class accuracy\\
+CFPL-FAS \cite{cfpl2024} & Prompt learning without domain labels. Gap: Same family; compute cost not the focus & No\\
+Lightweight study \cite{light2023} & Compact networks on PAD benchmarks. Gap: Illumination change is not the subject & Partly; we test one illumination aware design\\
+CASO-PAD \cite{caso2026} & Content adaptive spatial operators, mobile class. Gap: No illumination invariant frequency cue stated in the abstract & Partly; same size class, different idea\\
+Fairness in PAD \cite{fang2022fair,race2022} & Demographic and threshold analysis. Gap: Not combined with a compact model or with low light & No; no skin tone data in this study\\
+Frequency aware PAD \cite{fang2022wacv} & Learnable DCT filters plus RGB stream; argued to be less affected by sensor and light changes. Gap: Frequency on the raw image, not log; no gate by exposure & Partly; ours differs by log domain AC features and a probe gate\\
+Two stream RGB + retinex \cite{tscnn} & Illumination invariant retinex stream. Gap: Heavy preprocessing; not compact & Partly; a different route to light invariance\\
+Camera invariant PAD \cite{camera2021} & High frequency decomposition for sensor shifts. Gap: Aimed at camera shift, not exposure & No\\
+Bad light liveness \cite{peixoto2011} & Illumination handling for classical features. Gap: Pre deep learning & No\\
+RE-Guard (ours) & Reflectance block, group loss, ITA input. Gap: Needed a clean image; group loss hurt; worse than ResNet-18 & Yes for the reference problem; the rest dropped\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 Three observations from this reading shaped the design. First, the large backbone methods report strong cross dataset numbers, but they do not say what happens on a CPU only device, which is where a door kiosk or a cheap phone sits. Second, most small model work reports one accuracy figure per dataset and does not split the error by exposure, so a model that fails in a dark room can still look good on average. Third, frequency cues are common in replay attack detection, yet we found none that handle a change in exposure before taking the transform. Because we read abstracts and not full papers, we may have missed work that already does this.
 
@@ -100,7 +101,7 @@ If a face is photographed in dim light, the pixel values are roughly the bright 
 \subsection{Construction}
 Let $Y$ be luminance, $a>0$ a global gain, and $y=\log(Y+\epsilon)$. When $\epsilon\ll aY$, $\log(aY)=\log a+\log Y$. For block $(m,n)$ and frequency $(u,v)$,
 \begin{equation}
-C_{u,v}(m,n)=\alpha_u\alpha_v\sum_{i,j=0}^{7}y(8m{+}i,8n{+}j)\cos\tfrac{(2i{+}1)u\pi}{16}\cos\tfrac{(2j{+}1)v\pi}{16}.
+\begin{split}C_{u,v}(m,n)={}&\alpha_u\alpha_v\sum_{i,j=0}^{7}y(8m{+}i,8n{+}j)\\&\cdot\cos\tfrac{(2i{+}1)u\pi}{16}\cos\tfrac{(2j{+}1)v\pi}{16}.\end{split}
 \end{equation}
 Each AC basis function sums to zero over the block, so adding the constant $\log a$ changes only $C_{0,0}$. We drop the DC channel, scale the 63 AC channels by a learned per coefficient gain, and pass them through a $1{\times}1$ conv (to 32 channels), a depthwise $3{\times}3$ conv and a $1{\times}1$ conv (to 64 channels). The DCT is a fixed strided convolution, so it costs little.
 
@@ -170,25 +171,26 @@ The reported models are trained with binary cross entropy on the logit only. We 
 
 \section{Results}\label{sec:res}
 \subsection{Trained on CelebA-Spoof, tested on three sources}
-\begin{table*}[t]
-\caption{Trained on CelebA-Spoof (112$\times$112). ACER mean over seeds; $\pm$ is the standard deviation over seeds of the cross dataset mean. CelebA is identity unknown and optimistic. Cross = mean of CASIA and NUAA.}
+\begin{table}[t]
+\caption{Trained on CelebA-Spoof (112$\times$112). ACER mean over seeds; Seed to seed spread is in Table~\ref{tab:seeds}. CelebA* is identity unknown and optimistic. Cross = mean of CASIA and NUAA. IN: ImageNet initialised, others from scratch. Last column: parameters / MFLOPs.}
 \label{tab:main}
-\centering\footnotesize
-\begin{tabular}{llcccccccc}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lccccccc}
 \toprule
-Model & Init & Seeds & CelebA* & CASIA & NUAA & Cross ACER & Cross AUC & Params & MFLOPs\\
+Model & Seeds & CelebA* & CASIA & NUAA & Cross & AUC & Par./MF\\
 \midrule
-KiYa-LumiSpec & scratch & 5 & 0.086 & 0.458 & 0.238 & $0.348\pm0.056$ & 0.724 & 72k & 18.8\\
-\ \ no frequency branch & scratch & 5 & 0.087 & 0.503 & 0.245 & $0.374\pm0.056$ & 0.711 & 72k & 17.2\\
-\ \ no gate (fixed 0.5) & scratch & 5 & 0.088 & 0.462 & 0.239 & $0.350\pm0.043$ & 0.719 & 72k & 18.8\\
-CDCN style (reduced) & scratch & 3 & 0.070 & 0.460 & 0.372 & $0.416\pm0.083$ & 0.691 & 251k & 266\\
-ResNet-18 & scratch & 3 & 0.172 & 0.533 & 0.190 & $0.361\pm0.021$ & 0.711 & 11.2M & 485\\
-ResNet-18 & ImageNet & 3 & 0.057 & \textbf{0.240} & 0.273 & $\mathbf{0.256}\pm0.074$ & \textbf{0.863} & 11.2M & 485\\
-KiYa-LumiSpec, R18 trunk & ImageNet & 3 & \textbf{0.046} & 0.329 & 0.256 & $0.293\pm0.033$ & 0.820 & 782k & 267\\
-\ \ no frequency branch & ImageNet & 3 & 0.045 & 0.344 & 0.246 & $0.295\pm0.031$ & 0.823 & 782k & 266\\
+KiYa-LumiSpec & 5 & 0.086 & 0.458 & 0.238 & 0.348 & 0.724 & 72k/18.8\\
+\ \ no frequency & 5 & 0.087 & 0.503 & 0.245 & 0.374 & 0.711 & 72k/17.2\\
+\ \ no gate & 5 & 0.088 & 0.462 & 0.239 & 0.350 & 0.719 & 72k/18.8\\
+CDCN style & 3 & 0.070 & 0.460 & 0.372 & 0.416 & 0.691 & 251k/266\\
+ResNet-18 & 3 & 0.172 & 0.533 & 0.190 & 0.361 & 0.711 & 11.2M/485\\
+ResNet-18 (IN) & 3 & 0.057 & \textbf{0.240} & 0.273 & \textbf{0.256} & \textbf{0.863} & 11.2M/485\\
+KiYa R18 trunk (IN) & 3 & \textbf{0.046} & 0.329 & 0.256 & 0.293 & 0.820 & 782k/267\\
+\ \ no frequency (IN) & 3 & 0.045 & 0.344 & 0.246 & 0.295 & 0.823 & 782k/266\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 Table~\ref{tab:main} is the main result, and it is sobering. In domain, KiYa-LumiSpec is far better than a scratch ResNet-18 (0.086 against 0.172, all three paired seeds, $p{=}0.015$), but it is still behind the ImageNet models. Across datasets every scratch model is close to chance on CASIA-FASD, and our scratch model does not beat ResNet-18 trained from scratch (difference 0.019 in our favour, $\pm0.087$, not significant). An ImageNet pretrained ResNet-18 generalises clearly best (0.256), and our pretrained trunk variant is second (0.293). Combining our branches with the ResNet-18 trunk therefore \emph{lost} to plain ResNet-18 across datasets in two of three seeds; it won in domain on CelebA (0.046 against 0.057, three of three seeds, $p{=}0.016$), but that split is identity unknown. Fig.~\ref{fig:cross} shows the picture. The earlier claim that the pretrained trunk model beats pretrained ResNet-18 does not survive.
 \begin{figure}[t]
 \centering

@@ -16,55 +16,48 @@
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {II}Related Work and Gap Analysis}{1}{}\protected@file@percent }
 \citation{pixel2021}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Related work and the gap we see in each.}}{2}{}\protected@file@percent }
+\newlabel{tab:gap}{{I}{2}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {III}Preliminaries}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}}{2}{}\protected@file@percent }
+\newlabel{fig:arch}{{1}{2}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {IV}System Overview}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Homomorphic Frequency Branch}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Motivation}{2}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}}{2}{}\protected@file@percent }
-\newlabel{fig:arch}{{1}{2}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Construction}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Unit test validation}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Spatial Branch, Probe and Fusion}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Spatial branch}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Illumination probe}{2}{}\protected@file@percent }
 \citation{celebamirror}
 \citation{casiafasd}
 \citation{nuaa}
-\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Related work and the gap we see in each.}}{3}{}\protected@file@percent }
-\newlabel{tab:gap}{{I}{3}{}{}{}}
+\citation{cdcn2020}
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Change in the 63 AC channels under a brightness change (max change, as share of feature SD unless noted).}}{3}{}\protected@file@percent }
 \newlabel{tab:inv}{{II}{3}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Unit test validation}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Spatial Branch, Probe and Fusion}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Spatial branch}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Illumination probe}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Gated fusion}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Forward pass in one place}{3}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Layer sizes of the scratch KiYa-LumiSpec (input $112{\times }112$).}}{3}{}\protected@file@percent }
 \newlabel{tab:cfg}{{III}{3}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {VII}Training and Calibration}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Experimental Setup}{3}{}\protected@file@percent }
-\citation{cdcn2020}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Trained on CelebA-Spoof (112$\times $112). ACER mean over seeds; Seed to seed spread is in Table~\ref {tab:seeds}. CelebA* is identity unknown and optimistic. Cross = mean of CASIA and NUAA. IN: ImageNet initialised, others from scratch. Last column: parameters / MFLOPs.}}{4}{}\protected@file@percent }
+\newlabel{tab:main}{{IV}{4}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Cross dataset ACER of models trained on CelebA-Spoof. Dotted line: chance (0.5).}}{4}{}\protected@file@percent }
+\newlabel{fig:cross}{{2}{4}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {IX}Results}{4}{}\protected@file@percent }
 \newlabel{sec:res}{{IX}{4}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-A}}Trained on CelebA-Spoof, tested on three sources}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Trained on CASIA-FASD or NUAA (subject disjoint, two seeds). In = ACER on the source's own test subjects; Cross = mean over the other two sources.}}{4}{}\protected@file@percent }
+\newlabel{tab:rev}{{V}{4}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces ACER on CelebA test under light changes, threshold fixed on clean validation (700 images per changed condition).}}{4}{}\protected@file@percent }
+\newlabel{tab:ill}{{VI}{4}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-B}}Subject disjoint training sources}{4}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Cross dataset ACER of models trained on CelebA-Spoof. Dotted line: chance (0.5).}}{4}{}\protected@file@percent }
-\newlabel{fig:cross}{{2}{4}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-C}}Controlled light}{4}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IX-D}}Do the frequency branch and the gate help?}{4}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {X}Discussion}{4}{}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{flip2023}{1}
-\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Trained on CelebA-Spoof (112$\times $112). ACER mean over seeds; $\pm $ is the standard deviation over seeds of the cross dataset mean. CelebA is identity unknown and optimistic. Cross = mean of CASIA and NUAA.}}{5}{}\protected@file@percent }
-\newlabel{tab:main}{{IV}{5}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Trained on CASIA-FASD or NUAA (subject disjoint, two seeds). In = ACER on the source's own test subjects; Cross = mean over the other two sources.}}{5}{}\protected@file@percent }
-\newlabel{tab:rev}{{V}{5}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces ACER on CelebA test under light changes, threshold fixed on clean validation (700 images per changed condition).}}{5}{}\protected@file@percent }
-\newlabel{tab:ill}{{VI}{5}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {XI}Limitations and Future Work}{5}{}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Paired differences, first minus second (negative favours the first), across seeds. Wins: seeds where the first model is better. $p$: paired $t$ test, uncorrected.}}{5}{}\protected@file@percent }
-\newlabel{tab:pair}{{VII}{5}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Cross dataset ACER (mean of CASIA and NUAA) for each seed, trained on CelebA-Spoof. The spread between seeds is as large as most gaps.}}{5}{}\protected@file@percent }
-\newlabel{tab:seeds}{{VIII}{5}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {XII}Conclusion}{5}{}\protected@file@percent }
 \bibcite{cfpl2024}{2}
 \bibcite{light2023}{3}
 \bibcite{caso2026}{4}
@@ -78,10 +71,17 @@
 \bibcite{race2022}{12}
 \bibcite{peixoto2011}{13}
 \bibcite{celebamirror}{14}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Paired differences, first minus second (negative favours the first), across seeds. Wins: seeds where the first model is better. $p$: paired $t$ test, uncorrected.}}{5}{}\protected@file@percent }
+\newlabel{tab:pair}{{VII}{5}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Cross dataset ACER (mean of CASIA and NUAA) for each seed, trained on CelebA-Spoof. The spread between seeds is as large as most gaps.}}{5}{}\protected@file@percent }
+\newlabel{tab:seeds}{{VIII}{5}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {X}Discussion}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {XI}Limitations and Future Work}{5}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Earlier claims and what happened to them after the evaluation was fixed.}}{5}{}\protected@file@percent }
+\newlabel{tab:corr}{{IX}{5}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {XII}Conclusion}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{5}{}\protected@file@percent }
 \bibcite{casiafasd}{15}
 \bibcite{nuaa}{16}
 \bibcite{cdcn2020}{17}
-\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Earlier claims and what happened to them after the evaluation was fixed.}}{6}{}\protected@file@percent }
-\newlabel{tab:corr}{{IX}{6}{}{}{}}
-\@writefile{toc}{\contentsline {section}{References}{6}{}\protected@file@percent }
 \gdef \@abspage@last{6}
