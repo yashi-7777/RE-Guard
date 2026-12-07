@@ -20,25 +20,25 @@
 \@writefile{toc}{\contentsline {section}{\numberline {IV}System Overview}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Homomorphic Frequency Branch}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Motivation}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}}{2}{}\protected@file@percent }
+\newlabel{fig:arch}{{1}{2}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Construction}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Unit test validation}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Spatial Branch, Probe and Fusion}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Spatial branch}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Illumination probe}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Gated fusion}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Forward pass in one place}{2}{}\protected@file@percent }
 \citation{celebamirror}
 \citation{casiafasd}
 \citation{nuaa}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Related work and the gap we see in each.}}{3}{}\protected@file@percent }
 \newlabel{tab:gap}{{I}{3}{}{}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}}{3}{}\protected@file@percent }
-\newlabel{fig:arch}{{1}{3}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Change in the 63 AC channels under a brightness change (max change, as share of feature SD unless noted).}}{3}{}\protected@file@percent }
 \newlabel{tab:inv}{{II}{3}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Training and Calibration}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Gated fusion}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Forward pass in one place}{3}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Layer sizes of the scratch KiYa-LumiSpec (input $112{\times }112$).}}{3}{}\protected@file@percent }
 \newlabel{tab:cfg}{{III}{3}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Training and Calibration}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {VIII}Experimental Setup}{3}{}\protected@file@percent }
 \citation{cdcn2020}
 \@writefile{toc}{\contentsline {section}{\numberline {IX}Results}{4}{}\protected@file@percent }
@@ -52,6 +52,7 @@
 \@writefile{toc}{\contentsline {section}{\numberline {X}Discussion}{4}{}\protected@file@percent }
 \bibstyle{IEEEtran}
 \bibdata{refs}
+\bibcite{flip2023}{1}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Trained on CelebA-Spoof (112$\times $112). ACER mean over seeds; $\pm $ is the standard deviation over seeds of the cross dataset mean. CelebA is identity unknown and optimistic. Cross = mean of CASIA and NUAA.}}{5}{}\protected@file@percent }
 \newlabel{tab:main}{{IV}{5}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Trained on CASIA-FASD or NUAA (subject disjoint, two seeds). In = ACER on the source's own test subjects; Cross = mean over the other two sources.}}{5}{}\protected@file@percent }
@@ -64,7 +65,6 @@
 \@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Cross dataset ACER (mean of CASIA and NUAA) for each seed, trained on CelebA-Spoof. The spread between seeds is as large as most gaps.}}{5}{}\protected@file@percent }
 \newlabel{tab:seeds}{{VIII}{5}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {XII}Conclusion}{5}{}\protected@file@percent }
-\bibcite{flip2023}{1}
 \bibcite{cfpl2024}{2}
 \bibcite{light2023}{3}
 \bibcite{caso2026}{4}

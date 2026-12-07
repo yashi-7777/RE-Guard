@@ -69,29 +69,29 @@ Three observations from this reading shaped the design. First, the large backbon
 
 \section{System Overview}
 KiYa-LumiSpec takes an RGB crop in $[0,1]$ and runs three things in parallel (Fig.~\ref{fig:arch}): a spatial branch, a homomorphic DCT branch and an illumination probe. The probe produces a gate that weights the two branches, a $1{\times}1$ convolution mixes them, and a linear head gives the live/spoof logit. A $1{\times}1$ mask head can supply dense supervision. Calibration is applied afterwards and is not part of the results below.
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\resizebox{0.96\textwidth}{!}{%
-\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,box/.style={draw,rounded corners=2pt,minimum height=0.9cm,align=center},new/.style={draw,rounded corners=2pt,minimum height=0.9cm,align=center,fill=blue!10,thick},>=stealth]
-\node[box] (in) at (0.9,0) {RGB crop\\$112{\times}112$};
-\node[box] (sp) at (5.0,1.5) {Spatial branch: CDC stem,\\inverted residual stages};
-\node[box] (pr) at (5.0,0) {Illumination probe: low pass $L$,\\4 exposure statistics};
-\node[new] (fr) at (5.0,-1.5) {Homomorphic DCT branch:\\log luminance, $8{\times}8$ block DCT};
-\node[new] (fu) at (10.2,0) {Gated fusion\\$g\odot F_s,\ (1-g)\odot F_f$};
-\node[box] (hd) at (14.0,1.0) {PAD head\\logit, mask};
-\node[new] (ca) at (14.0,-1.0) {Calibration\\per-bin $T_b$, abstain};
-\draw[->] (in.east) -- ++(0.6,0) |- (sp.west);
-\draw[->] (in.east) -- (pr.west);
-\draw[->] (in.east) -- ++(0.6,0) |- (fr.west);
-\draw[->] (sp.east) -- ++(0.5,0) |- ([yshift=0.25cm]fu.west);
-\draw[->] (pr.east) -- (fu.west);
-\draw[->] (fr.east) -- ++(0.5,0) |- ([yshift=-0.25cm]fu.west);
-\draw[->] (fu.east) -- ++(0.5,0) |- (hd.west);
-\draw[->] (hd.south) -- (ca.north);
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,box/.style={draw,rounded corners=2pt,minimum height=0.9cm,text width=2.5cm,align=center},new/.style={draw,rounded corners=2pt,minimum height=0.9cm,text width=2.5cm,align=center,fill=blue!10,thick},>=stealth]
+\node[box,text width=2.2cm] (in) at (0,0) {RGB crop\\$112{\times}112$};
+\node[box] (sp) at (-3.0,-2.1) {Spatial branch: CDC stem, inverted residual stages};
+\node[box] (pr) at (0,-2.1) {Illumination probe: low pass $L$, 4 exposure statistics};
+\node[new] (fr) at (3.0,-2.1) {Homomorphic DCT branch: log luminance, $8{\times}8$ block DCT};
+\node[new,text width=4.6cm] (fu) at (0,-4.2) {Gated fusion\\$g\odot F_s,\ (1-g)\odot F_f$};
+\node[box,text width=2.2cm] (hd) at (-1.7,-5.9) {PAD head\\logit, mask};
+\node[new,text width=3.0cm] (ca) at (1.9,-5.9) {Calibration\\per bin $T_b$, abstain};
+\draw[->] (in.south) -- ++(0,-0.5) -| (sp.north);
+\draw[->] (in.south) -- (pr.north);
+\draw[->] (in.south) -- ++(0,-0.5) -| (fr.north);
+\draw[->] (sp.south) |- ([yshift=0.2cm]fu.west);
+\draw[->] (pr.south) -- (pr.south |- fu.north);
+\draw[->] (fr.south) |- ([yshift=0.2cm]fu.east);
+\draw[->] (fu.south) -- ++(0,-0.4) -| (hd.north);
+\draw[->] (hd.east) -- (ca.west);
 \end{tikzpicture}}
 \caption{Pipeline of KiYa-LumiSpec. Shaded boxes are the parts we propose; the rest are standard building blocks. The probe sees only the test image.}
 \label{fig:arch}
-\end{figure*}
+\end{figure}
 
 \section{Homomorphic Frequency Branch}
 \subsection{Motivation}
